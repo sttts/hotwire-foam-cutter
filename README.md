@@ -8,7 +8,20 @@ The machine is **[Michael Rechtin's design](https://github.com/MichaelRechtin/CN
 
 ![Wing block in the long position](render/wing_block.png)
 
-The pictures show a simplified model of my own, not the original CAD: the printed parts are only hinted at.
+The pictures show a model of my own, not the original CAD. Shapes of the printed parts are simplified. Where the spring reels, limit switches, electronics and cables sit is my assumption.
+
+## How it works
+
+![Tower with its drives](render/tower.png)
+
+Each side has two axes, so both ends of the wire move independently. That is what makes tapered and twisted parts possible.
+
+- **Front to back:** a stepper motor turns the long lead screw beside the rail. Its nut pulls the carriage, which runs on four V wheels in the slots of the rail and carries the tower. Two of the wheels sit on eccentric nuts, to take out the play.
+- **Up and down:** the motor below the tower turns the second lead screw through a coupler. It moves the small carriage, again on four V wheels.
+- **Wire:** it leaves the carriage through a welding tip, which wears well and guides it closely. Behind the tip a grooved pulley turns it upwards, to a spring reel on top of the tower. The reels keep the wire tight while the distance between its ends changes.
+- **Free ends of the lead screws** run in 608 bearings.
+
+![Wire guide on the vertical carriage](render/wire_guide.png)
 
 ## Cutting area
 

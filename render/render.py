@@ -16,7 +16,7 @@ import cutting_area as C
 COLOURS = {
     "plywood": (0.72, 0.50, 0.27), "strip": (0.55, 0.33, 0.14), "aluminium": (0.62, 0.66, 0.68), "print": (0.10, 0.30, 0.52), "nut": (0.80, 0.52, 0.10),
     "black": (0.03, 0.03, 0.03), "steel": (0.45, 0.46, 0.48), "foam": (0.30, 0.58, 0.80), "wire": (1.0, 0.12, 0.02),
-    "ground": (0.9, 0.9, 0.9),
+    "brass": (0.75, 0.55, 0.20), "ground": (0.9, 0.9, 0.9),
 }
 MM = 0.001
 
@@ -29,7 +29,7 @@ def material(name):
     shader = m.node_tree.nodes["Principled BSDF"]
     shader.inputs["Base Color"].default_value = (*COLOURS[name], 1)
     shader.inputs["Roughness"].default_value = 0.55
-    shader.inputs["Metallic"].default_value = 0.6 if name in ("aluminium", "steel") else 0
+    shader.inputs["Metallic"].default_value = 0.6 if name in ("aluminium", "steel", "brass") else 0
     if name == "wire":
         shader.inputs["Emission Color"].default_value = (*COLOURS[name], 1)
         shader.inputs["Emission Strength"].default_value = 0.6
@@ -62,6 +62,28 @@ def rod(p, q, d, colour):
     o.data.materials.append(material(colour))
 
 
+def cable(points, d=5, colour="black"):
+    """Smooth cable or wire through the points."""
+    curve = bpy.data.curves.new("cable", "CURVE")
+    curve.dimensions, curve.bevel_depth = "3D", d / 2 * MM
+    line = curve.splines.new("NURBS")
+    line.points.add(len(points) - 1)
+    for p, q in zip(line.points, points):
+        p.co = (*(c * MM for c in q), 1)
+    line.use_endpoint_u, line.order_u = True, 3
+    curve.materials.append(material(colour))
+    bpy.context.collection.objects.link(bpy.data.objects.new("cable", curve))
+
+
+def motor(x0, x1, y0, y1, z0, z1, axis):
+    """NEMA 17: dark stack between two aluminium caps along axis 1 (y) or 2 (z)."""
+    lo, hi = (x0, y0, z0), (x1, y1, z1)
+    for a, b, colour in ((0, 9, "aluminium"), (9, 31, "black"), (31, 40, "aluminium")):
+        p, q = list(lo), list(hi)
+        p[axis], q[axis] = lo[axis] + a, lo[axis] + b
+        box(p[0], q[0], p[1], q[1], p[2], q[2], colour)
+
+
 def v_slot(half_long):
     """Half outline of a V-Slot 20 mm wide, slots every 20 mm along its long side; u across, v along."""
     notch = lambda c: [(10, c - 4.6), (8.2, c - 2.9), (4, c - 2.9), (4, c + 2.9), (8.2, c + 2.9), (10, c + 4.6)]
@@ -86,7 +108,13 @@ def machine(rail_x, out, tower_y, wire_z):
         prism(v_slot(20), y0, y1, lambda u, v, w: (rail_x + a + u, w, mid + v), "aluminium")
     part(-25, 20, y0 - 6, y0, C.STRIP, 101, "print")
     part(-20, 20, y1, y1 + 18, C.STRIP, 96, "print")
-    part(-25, 17, y0 - 46, y0 - 6, 59, 101, "black")
+    motor(*sorted((X(-25), X(17))), y0 - 46, y0 - 6, 59, 101, 1)
+    for a in (-10, 10):
+        for z in (28, 48):
+            rod((X(a), y0 - 10, z), (X(a), y0 - 6, z), 9, "steel")
+            rod((X(a), y1 + 18, z), (X(a), y1 + 22, z), 9, "steel")
+    rod((X(-4), y1 + 10, 80), (X(-4), y1 + 18.5, 80), 22, "steel")
+    part(-8, 12, y0 + 2, y0 + 8, C.RAIL_TOP, C.RAIL_TOP + 10, "black")
     rod((X(-4), y0, 80), (X(-4), y1 + 10, 80), 8, "steel")
     rod((X(-4), y0, 80), (X(-4), y0 + 25, 80), 19, "aluminium")
 
@@ -97,16 +125,26 @@ def machine(rail_x, out, tower_y, wire_z):
             rod((X(a), y, 42), (X(a), y, 53), 24, "black")
             rod((X(a), y, 53), (X(a), y, C.CARRIAGE[0]), 10, "steel")
     part(9, -29, tower_y - 29, tower_y + 29, C.CARRIAGE[1], C.NUT_TOP, "nut")
+    rod((X(-4), tower_y - 33, 80), (X(-4), tower_y - 29, 80), 22, "brass")
+    for a in (-1, -19):
+        for y in (-20, 20):
+            rod((X(a), tower_y + y, C.NUT_TOP), (X(a), tower_y + y, C.NUT_TOP + 3), 8, "steel")
     for side in (-1, 1):
+        for z in (C.CARRIAGE[1] + 8, C.CARRIAGE[1] + 27):
+            rod((X(26), tower_y + side * 26, z), (X(26), tower_y + side * 29, z), 9, "steel")
         prism([(X(16), C.CARRIAGE[1]), (X(16), C.FOOT_TOP), (X(45), C.FOOT_TOP), (X(78), C.CARRIAGE[1])], tower_y + side * 20, tower_y + side * 26, lambda u, v, w: (u, w, v), "print")
     part(C.SCREW_X + 21, 34, tower_y - 26, tower_y + 26, *C.CARRIAGE, "print")
-    part(C.SCREW_X + 21, C.SCREW_X - 21, tower_y - 21, tower_y + 21, C.CARRIAGE[0] - 40, C.CARRIAGE[0], "black")
+    motor(*sorted((X(C.SCREW_X + 21), X(C.SCREW_X - 21))), tower_y - 21, tower_y + 21, C.CARRIAGE[0] - 40, C.CARRIAGE[0], 2)
+    part(40, 46, tower_y + 8, tower_y + 20, C.CARRIAGE[1], C.CARRIAGE[1] + 20, "black")
 
     # tower, its screw and top mount
     prism(v_slot(20), *C.TOWER, lambda u, v, w: (X(26) + u, tower_y + v, w), "aluminium")
     rod((X(C.SCREW_X), tower_y, C.CARRIAGE[1]), (X(C.SCREW_X), tower_y, C.TOP_MOUNT + 8), 8, "steel")
     rod((X(C.SCREW_X), tower_y, C.CARRIAGE[1]), (X(C.SCREW_X), tower_y, C.CARRIAGE[1] + 28), 19, "aluminium")
     part(C.TOWER_X[0], C.SCREW_X + 14, tower_y - 20, tower_y + 20, C.TOWER[1], C.TOP_MOUNT, "print")
+    rod((X(C.SCREW_X), tower_y, C.TOP_MOUNT - 7), (X(C.SCREW_X), tower_y, C.TOP_MOUNT + 0.5), 22, "steel")
+    for y in (-10, 10):
+        rod((X(26), tower_y + y, C.TOP_MOUNT), (X(26), tower_y + y, C.TOP_MOUNT + 4), 9, "steel")
 
     # vertical carriage: plate, wheels at the narrow sides of the tower, nut, and the tip that guides the wire
     part(C.CARRIAGE_X - 3, C.CARRIAGE_X + 3, tower_y - 34, tower_y + 34, wire_z - 46, wire_z + 28, "print")
@@ -115,10 +153,48 @@ def machine(rail_x, out, tower_y, wire_z):
             rod((X(20.5), tower_y + y, wire_z + z), (X(31.5), tower_y + y, wire_z + z), 24, "black")
             rod((X(31.5), tower_y + y, wire_z + z), (X(43), tower_y + y, wire_z + z), 10, "steel")
     part(C.CARRIAGE_X + 3, C.SCREW_X + 14, tower_y - 18, tower_y + 18, wire_z - 30, wire_z - 6, "nut")
+    rod((X(C.SCREW_X), tower_y, wire_z - 6), (X(C.SCREW_X), tower_y, wire_z - 2), 22, "brass")
+    for y in (-26, 26):
+        for z in (-20, 20):
+            rod((X(C.CARRIAGE_X + 3), tower_y + y, wire_z + z), (X(C.CARRIAGE_X + 7), tower_y + y, wire_z + z), 9, "steel")
+
+    # wire: through the tip, round the grooved pulley in its bracket, up to the spring reel on the top mount
     tip = (X(C.CARRIAGE_X), tower_y - C.WIRE_OFFSET, wire_z)
-    rod(tip, (X(C.CARRIAGE_X - 24), *tip[1:]), 6, "nut")
-    rod((X(C.CARRIAGE_X + 8), *tip[1:]), (X(C.CARRIAGE_X + 8), tip[1], C.TOWER[1]), 1.6, "wire")
-    return tip
+    pulley, y = C.CARRIAGE_X + 15, tip[1]
+    rod((X(C.CARRIAGE_X + 5), y, wire_z), (X(C.CARRIAGE_X - 20), y, wire_z), 6, "brass")
+    part(C.CARRIAGE_X + 3, pulley + 5, y - 9, y - 5, wire_z - 6, wire_z + 14, "print")
+    for a, b, d in ((-3, -0.8, 13), (-0.8, 0.8, 10), (0.8, 3, 13)):
+        rod((X(pulley), y + a, wire_z + 5), (X(pulley), y + b, wire_z + 5), d, "aluminium")
+    rod((X(pulley), y - 12, wire_z + 5), (X(pulley), y + 6, wire_z + 5), 4, "steel")
+    up, hook = pulley + 5, C.TOWER[1] - 10
+    cable([(X(C.CARRIAGE_X), y, wire_z), (X(pulley), y, wire_z), (X(up), y, wire_z), (X(up), y, wire_z + 5), (X(up), y, wire_z + 12)], 1.8, "wire")
+    rod((X(up), y, wire_z + 12), (X(up), y, hook), 1.8, "wire")
+    rod((X(up), y, hook), (X(up), y, C.TOP_MOUNT + 18), 2, "steel")
+    part(pulley - 8, pulley + 8, y - 8, tower_y - 20, C.TOWER[1], C.TOP_MOUNT, "print")
+    rod((X(up - 15), y - 8, C.TOP_MOUNT + 18), (X(up - 15), y + 8, C.TOP_MOUNT + 18), 36, "black")
+    rod((X(up - 15), y - 9, C.TOP_MOUNT + 18), (X(up - 15), y + 9, C.TOP_MOUNT + 18), 14, "steel")
+    return tip, (X(-4), y0 - 40, 70), (X(C.SCREW_X + 21), tower_y, 30)
+
+
+def control(ends):
+    """Case with the electronics and the power supply beside the plate, cables to the four motors and to the wire."""
+    floor, x1, y0 = -61, -110, 250
+    box(x1 - 130, x1, y0, y0 + 210, floor, floor + 75, "print")
+    rod((x1 - 65, y0 + 60, floor + 75), (x1 - 65, y0 + 60, floor + 76), 50, "black")
+    rod((x1 - 65, y0 + 60, floor + 76), (x1 - 65, y0 + 60, floor + 77), 18, "steel")
+    box(x1 - 105, x1 - 25, y0 + 110, y0 + 190, floor + 75, floor + 77, "black")
+    box(x1 - 130, x1 - 60, y0 + 300, y0 + 465, floor, floor + 36, "black")
+    cable([(x1 - 95, y0 + 300, floor + 15), (x1 - 95, y0 + 250, floor + 4), (x1 - 65, y0 + 210, floor + 20)], 6)
+    for i, (x, y, z) in enumerate(ends):
+        # cables of the right side run behind the plate
+        start = (x1, y0 + 30 + 35 * i, floor + 30)
+        near = (x1 + 40, start[1], floor + 4)
+        if x < B.LEFT + 100:
+            cable([start, near, (x - 50, y - 20, floor + 10), (x - 30, y, z - 20), (x, y, z)])
+        else:
+            back = B.D + 40 + 12 * i
+            cable([start, near, (-50 - 10 * i, back - 60, floor + 4), (0, back, floor + 4), (B.W - 60, back, floor + 4), (B.W + 90, back, floor + 4),
+                   (B.W + 90, y + 120, floor + 4), (B.W + 50, y + 60, 15), (B.W, y + 50, 4), (max(x + 45, B.W - 100), y + 30, 4), (x + 45, y, 5), (x, y, z)])
 
 
 def outline(points, a, b, at):
@@ -165,8 +241,9 @@ def scene(name, spacing, towers, wire_z, supports, foam, target, eye):
     for place in supports:
         foam_support(*place)
     foam()
-    if towers:
-        rod(machine(B.LEFT, -1, towers[0], wire_z[0]), machine(B.LEFT + spacing, 1, towers[1], wire_z[1]), 1.8, "wire")
+    left, right = machine(B.LEFT, -1, towers[0], wire_z[0]), machine(B.LEFT + spacing, 1, towers[1], wire_z[1])
+    rod(left[0], right[0], 1.8, "wire")
+    control([*left[1:], *right[1:]])
 
     # light, camera, white ground
     s = bpy.context.scene
@@ -230,10 +307,13 @@ def standing_board():
         outline(shape, left - 0.5, x1 + 0.5, lambda u, v, end: (centre + u * (125 - 8 * end), 275 + v * (120 - 8 * end)))
 
 
+LONG, SHORT = (B.SPACING[0], (470, 485), (205, 190), C.LYING, wing_block), (B.SPACING[1], (190, 190), (300, 300), C.STANDING, standing_board)
 SCENES = {
-    "wing_block": (B.SPACING[0], (470, 485), (205, 190), C.LYING, wing_block, (425, 400, 150), (1330, -1380, 1060)),
-    "standing_board": (B.SPACING[1], (190, 190), (300, 300), C.STANDING, standing_board, (330, 390, 190), (1330, -1130, 950)),
-    "clamping": (None, None, None, C.STANDING, standing_board, (345, 420, 235), (1220, -400, 980)),
+    "wing_block": (*LONG, (370, 400, 150), (1250, -1560, 1180)),
+    "standing_board": (*SHORT, (270, 390, 180), (1180, -1380, 1080)),
+    "clamping": (*SHORT, (300, 470, 210), (1130, 1230, 830)),
+    "tower": (*SHORT, (535, 195, 275), (1230, -560, 700)),
+    "wire_guide": (*SHORT, (548, 165, 303), (745, -85, 405)),
 }
 
 # all pictures, or those named after "--"

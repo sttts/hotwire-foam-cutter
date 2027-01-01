@@ -32,7 +32,7 @@ ARM_D, ARM_H = 40, 400
 FIXED_X, FOOT_W, FOOT_ROW, FOOT_Y = 170, 67, 30, (150, 400, 750)
 FIXED_SCREW, FIXED_SCREW_Y = 50, (275, 625)
 LEDGE_W, LEDGE_Z = 18, 115
-JAW_X, JAW_Y, JAW_W, SLOT = (300, 350, 400, 600), (130, 440, 750), 77, (11, 66)
+JAW_X, JAW_Y, JAW_W, SLOT = tuple(range(300, 651, 50)), (130, 440, 750), 77, (11, 66)
 
 # gussets between foot and board, 18 mm thick like the supports: (middle along y, top). Those at the arms are outside the
 # reach of the wire and go up to the legs of the upper guides, the others end below the lowest wire
@@ -64,7 +64,7 @@ left = [("M4_CLEARANCE", x, y - SY) for x in (RAIL / 2 - 10, RAIL / 2 + 10) for 
 left += [("M8_CLEARANCE", RAIL / 2 + TO_ROW, y - SY) for y in M8_Y] + [("DOWEL", RAIL / 2 + TO_ROW, y - SY) for y in PIN_Y]
 right = [(kind, SW - x, y) for kind, x, y in left]
 
-
+# the supports, in the plate and in the foot of the fixed one
 plate += [("TEE_NUT_SUPPORT", x, y) for x in JAW_X for y in JAW_Y]
 plate += [("TEE_NUT_SUPPORT", FIXED_X + FOOT_ROW - FIXED_SCREW, y) for y in FIXED_SCREW_Y]
 foot = [("DOWEL", FOOT_ROW, y - SUPPORT_Y) for y in FOOT_Y] + [("M8_CLEARANCE", FIXED_SCREW, y - SUPPORT_Y) for y in FIXED_SCREW_Y]

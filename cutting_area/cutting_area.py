@@ -60,11 +60,11 @@ def check():
     for spacing in SPACING:
         # feet between the strips, foam between the towers; the jaw's slots must reach a tee nut at every gap of a board
         strips = LEFT - RAIL / 2 + SW, LEFT + spacing + RAIL / 2 - SW
-        widest = int(strips[1] - JAW_W - SUPPORT_T - FIXED)
+        widest = min(strips[1] - JAW_W, JAW_X[-1] - SLOT[0]) - SUPPORT_T - FIXED
         assert FIXED - SUPPORT_T - FOOT_W >= strips[0]
-        for gap in range(0, 110 if spacing == SPACING[0] else widest):
+        for gap in range(int(widest) + 1):
             jaw_hole(gap)
-        print(f"rails {spacing} apart: foam up to {spacing + 10} mm along the wire, jaw opens to {widest} mm")
+        print(f"rails {spacing} apart: foam up to {spacing + 10} mm along the wire, jaw opens to {widest:g} mm")
 
 
 def draw():

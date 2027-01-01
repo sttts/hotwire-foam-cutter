@@ -113,9 +113,9 @@ def rectangle(w, d):
     return [(0, 0), (w, 0), (w, d), (0, d)]
 
 
-def write_dxf(name, corners, holes=(), slots=(), groove=()):
-    # header: millimetres
-    out = [0, "SECTION", 2, "HEADER", 9, "$INSUNITS", 70, 4, 0, "ENDSEC", 0, "SECTION", 2, "ENTITIES"]
+def entities(corners, holes=(), slots=(), groove=()):
+    """Outline, holes, slots and groove of a part as DXF entities."""
+    out = []
     for layer, points in (("OUTLINE", corners), (f"GROOVE_{GROOVE_DEPTH}MM_DEEP", groove)):
         for a, b in zip(points, points[1:] + points[:1]):
             out += [0, "LINE", 8, layer, 10, a[0], 20, a[1], 30, 0, 11, b[0], 21, b[1], 31, 0]
@@ -126,7 +126,31 @@ def write_dxf(name, corners, holes=(), slots=(), groove=()):
             out += [0, "LINE", 8, "SLOT", 10, x0, 20, y + side, 30, 0, 11, x1, 21, y + side, 31, 0]
         for x, start in ((x0, 90), (x1, 270)):
             out += [0, "ARC", 8, "SLOT", 10, x, 20, y, 30, 0, 40, r, 50, start, 51, (start + 180) % 360]
-    (HERE / name).write_text("\n".join(map(str, out + [0, "ENDSEC", 0, "EOF"])) + "\n")
+    return out
+
+
+def write_dxf(path, content):
+    # header: millimetres
+    head = [0, "SECTION", 2, "HEADER", 9, "$INSUNITS", 70, 4, 0, "ENDSEC", 0, "SECTION", 2, "ENTITIES"]
+    path.write_text("\n".join(map(str, head + content + [0, "ENDSEC", 0, "EOF"])) + "\n")
+
+
+# every wooden part: outline, holes, slots, groove
+BOLTS = [("M8_CLEARANCE", y, z) for y in (ARM_D / 2, SUPPORT_D - ARM_D / 2) for z in GUIDE_BOLTS]
+PARTS = {
+    "base_plate": (rectangle(W, D), plate),
+    "strip_left": (rectangle(SW, SD), left),
+    "strip_right": (rectangle(SW, SD), right),
+    "support_board_fixed": (support_outline(), BOLTS),
+    "support_board_jaw": (support_outline(), BOLTS, (), GROOVE),
+    "support_foot_fixed": (rectangle(FOOT_W, SUPPORT_D), foot),
+    "support_foot_jaw": (rectangle(JAW_W, SUPPORT_D), (), [(*SLOT, y - SUPPORT_Y, 4.5) for y in JAW_Y]),
+    "upper_guide": (guide_outline(), BOLTS),
+    "gusset_arm": (gusset_outline(GUSSETS[0][1]),),
+    "gusset_middle": (gusset_outline(GUSSETS[1][1]),),
+    "batten": (rectangle(SUPPORT_D, GUIDE_RAIL),),
+    "ledge": (rectangle(SUPPORT_D - 2 * ARM_D, LEDGE_W),),
+}
 
 
 def draw():
@@ -199,16 +223,9 @@ if __name__ == "__main__":
     # pads clear of the inserts and the dowels
     assert min(math.dist(p, h[1:]) for p in PADS for h in plate) >= PAD_D / 2 + INSERT_D / 2
 
-    for name, w, d, holes in (("base_plate", W, D, plate), ("strip_left", SW, SD, left), ("strip_right", SW, SD, right),
-                              ("support_foot_fixed", FOOT_W, SUPPORT_D, foot)):
-        check(name, w, d, holes)
-        write_dxf(name + ".dxf", rectangle(w, d), holes)
-
-    bolts = [("M8_CLEARANCE", y, z) for y in (ARM_D / 2, SUPPORT_D - ARM_D / 2) for z in GUIDE_BOLTS]
-    write_dxf("support_foot_jaw.dxf", rectangle(JAW_W, SUPPORT_D), slots=[(*SLOT, y - SUPPORT_Y, 4.5) for y in JAW_Y])
-    write_dxf("support_board_fixed.dxf", support_outline(), bolts)
-    write_dxf("support_board_jaw.dxf", support_outline(), bolts, groove=GROOVE)
-    write_dxf("gusset_arm.dxf", gusset_outline(GUSSETS[0][1]))
-    write_dxf("gusset_middle.dxf", gusset_outline(GUSSETS[1][1]))
-    write_dxf("upper_guide.dxf", guide_outline(), bolts)
+    for name in ("base_plate", "strip_left", "strip_right", "support_foot_fixed"):
+        corners, holes = PARTS[name]
+        check(name, *corners[2], holes)
+    for name, part in PARTS.items():
+        write_dxf(HERE / f"{name}.dxf", entities(*part))
     draw()

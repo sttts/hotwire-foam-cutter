@@ -51,7 +51,8 @@ Wing panels to be cut have straight pieces up to about 440 mm between changes of
 
 ```
 base_plate/base_plate.py      all dimensions of wooden parts   -> base_plate/*.dxf, base_plate.svg
-        |
+        |                                                         |
+        |                                                         +-> cutting_plan/cutting_plan.py -> cutting_plan_18mm.dxf, two .svg
         v
 cutting_area/cutting_area.py  heights of the machine, travels,  -> cutting_area.svg
         |                     checks between machine and wood
@@ -62,11 +63,12 @@ render/render.py              3D model, imports both            -> render/*.png
 ```bash
 python3 base_plate/base_plate.py
 python3 cutting_area/cutting_area.py
+python3 cutting_plan/cutting_plan.py
 blender --background --factory-startup --python-exit-code 1 --python render/render.py                 # all pictures
 blender --background --factory-startup --python-exit-code 1 --python render/render.py -- jaw slices   # some of them
 ```
 
-- The first two need only Python's standard library. They fail with an assertion if a check is broken (section 12).
+- The first three need only Python's standard library. They fail with an assertion if a check is broken (section 12).
 - On macOS, Blender is at `/Applications/Blender.app/Contents/MacOS/Blender`.
 - A picture takes 5 to 15 s. Several Blender processes can run side by side, one per group of pictures.
 - Rendering again gives files that differ in their bytes even if the picture is the same. Do not commit those.
@@ -211,8 +213,12 @@ Wood, all measures in mm:
 | Gusset at the arms | `gusset_arm.dxf` | 65 x 262 x 18 | 4 |
 | Gusset in the middle | `gusset_middle.dxf` | 65 x 107 x 18 | 4 |
 | Upper guide | `upper_guide.dxf` | 775 x 215 x 18 | 2 |
-| Ledge | none | 695 x 18 x 18 | 1 |
-| Batten of the upper guide | none | 775 x 60 x 18 | 2 |
+| Ledge | `ledge.dxf` | 695 x 18 x 18 | 1 |
+| Batten of the upper guide | `batten.dxf` | 775 x 60 x 18 | 2 |
+
+All parts of 18 mm fit on one sheet of **1250 x 1250**, half a standard sheet: see [cutting_plan.svg](cutting_plan/cutting_plan.svg), and `cutting_plan_18mm.dxf` with everything in place. They take 1249 x 1043 with 20 mm of free edge, at least 10 mm apart, so a cutter of up to 8 mm fits. The script checks that no parts overlap. Leave tabs at the long strips and the small gussets.
+
+The strips are drawn from above. Their counterbores are on the underside: mill the strips with the underside up and take each drawing for the other strip, since they are mirror images. The groove of the jaw is on the upper side as it lies.
 
 Profiles, screws and the like:
 
@@ -267,6 +273,7 @@ Checked by assertions, on every run:
 - travel at least 20 mm longer than a piece of 600 mm
 - supports below the lowest wire, upper guides above the highest, arms outside its reach
 - feet clear of the strips in both positions of the rails
+- parts on the cutting plan at least 10 mm apart
 - an insert within reach of the slots for every gap of the jaw, in steps of 1 mm
 - the jaw closes far enough for a board of 18 mm
 - felt pads clear of inserts and dowels

@@ -27,7 +27,7 @@ Each side has two axes, so both ends of the wire move independently. That is wha
 
 ![Cutting area](cutting_area/cutting_area.svg)
 
-The wire reaches about **590 mm front to back and 300 mm up**. It cannot go lower than about 134 mm above the plate, because the towers stand on rail, strip and carriage. So the foam has to stand high. The supports end just below the lowest wire, so that hardly any foam is lost.
+The wire reaches about **680 mm front to back and 300 mm up**. It cannot go lower than about 134 mm above the plate, because the towers stand on rail, strip and carriage. So the foam has to stand high. The supports end just below the lowest wire, so that hardly any foam is lost.
 
 Along the wire, foam may be up to about 760 mm wide in the long position and 460 mm in the short one.
 
@@ -35,38 +35,32 @@ These numbers are worked out from the original STL files and usual sizes of coup
 
 ## Holding the foam
 
-Two narrow plywood supports carry the foam. Each has a foot that dowel pins hold in the grid of the base plate, so they can be set to any width and work in both positions of the rails.
+Two narrow plywood supports carry and clamp the foam, like a vise:
 
-**Blocks for wings** lie across both supports, between the arms. Double-sided tape keeps them in place.
+- **The left one is fixed.** Three dowel pins set its place, two M8 screws hold it down. It is the reference for every cut, and has a ledge inside.
+- **The right one is a sliding jaw.** Its foot has slots. Push it against the foam and tighten three M8 star knobs. It opens from 0 to 107 mm in the short position, and up to 407 mm in the long one: move the knobs to the next row of holes when the slots end.
 
-**Standing boards** for fuselage slices go between the supports:
+![Sliding jaw from behind](render/jaw.png)
 
-![Clamping a standing board](render/clamping.png)
+**Upper guides** hold the foam above the cut. They are bolted to the arms of both supports, and their rails run above the highest wire. The one on the right moves with the jaw, so closing it clamps the foam at the bottom and the top at once. Arms and guides stand just outside the reach of the wire.
 
-1. Set the supports to a gap a little wider than the board. With the feet two grid holes (200 mm) apart, the two rows of holes give gaps of 54, 79 and 104 mm.
-2. Stand the board on the ledges, against one support.
-3. At the bottom, three pairs of wedges press a wooden bar against the board over its whole length. All of it ends at 130 mm, below the lowest wire.
-4. At the back, put a piece of packing beside the board and a screw clamp over both arms. That keeps the board upright. The arms stand just outside the reach of the wire (7 mm in front, 9 mm behind), so the metal clamp is out of its way.
+Tighten the jaw by hand only, XPS dents easily.
 
-About 2 cm are lost at the bottom and 4 cm at the back. Cut the front slice first, so that the rest stays clamped.
+### Blocks for wings
 
-![Standing board in the short position](render/standing_board.png)
+They lie across both supports, between the arms, without the upper guides. Double-sided tape keeps them in place. The first picture shows this.
 
-**Thin boards, down to 20 mm,** would flutter with one free end. They are cut 685 mm long and clamped at the front arms too:
+### Slices
 
-![Thin board clamped at both ends](render/thin_board.png)
+![Piece of a board clamped for cutting slices](render/slices.png)
 
-The wire then comes in from above, over the top edge, because the front edge is closed. Several thin boards can also be taped together and cut as one stack.
+Pieces of 600 x 400 mm stand on the ledge, between support and jaw. They are held along their whole length at the bottom and the top, and the wire can come in from the front. About 2 cm are lost at the bottom and 8 cm at the top.
 
-| Board | Gap (rows of holes used) | Bar |
-|---|---|---|
-| 20 mm | 54 mm (outer, outer) | 18 mm |
-| 30 mm | 54 mm (outer, outer) | 8 mm |
-| 50 mm | 79 mm (one of each) | 12 mm |
-| 60 mm | 79 mm (one of each) | none |
-| 80 mm | 104 mm (inner, inner) | 8 mm |
+Lower pieces do not reach the upper guides. Clamp them at the bottom, and only if they are thick enough to stand still.
 
-The pairs of wedges fill the last 16 to 19 mm. "Inner" is the row next to the board of the support.
+Boards down to 20 mm are held the same way, without packing or other parts:
+
+![Board of 20 mm](render/thin_board.png)
 
 ### Cutting a whole board into pieces
 
@@ -74,16 +68,10 @@ XPS boards come about 1250 x 600 mm. They fit in standing up, right down to the 
 
 ![Whole board being cut into pieces](render/whole_board.png)
 
-1. Set both supports to the inner row of holes, 200 mm apart (gap 104 mm). Boards up to 50 mm then pass between the ledges and stand on the plate itself.
-2. Bolt an upper guide to the inside of the arms of each support, with two M8 bolts per arm. Its rail runs above the highest wire, so the upper part of the board stays held while the wire passes below it.
-3. Put the front edge at 85 mm, just behind the front end of the wire's travel. Fill the play at the ledges with packing, and drive wedges in from above between guide and board.
-4. Cut at the height of the piece, 430 mm at most. Lower the rest of the board and cut again.
-
-The wire travels 589 mm, so about 14 mm of a 600 mm wide board stay uncut at the back. Cut them with a knife. Until then they keep the two parts together.
-
-For thicker boards set the supports 300 mm apart, with the rails in the long position.
-
-The pieces then fit the same setup for cutting slices: stood on the ledges, a piece 400 mm high reaches up to 515 mm and into the upper guides. Held at the bottom and the top it needs no screw clamps, even if it is thin, and the wire can come in from the front. Use the 79 mm gap for this, which leaves 43 mm between the guides, and fill the rest with packing and wedges. Boards of 50 mm need the 104 mm gap.
+1. Bolt the left upper guide to the inside of the arms. It is then flush with the ledge.
+2. Stand the board on the plate, beside the ledge, and close the jaw.
+3. Cut at the height of the piece, 430 mm at most. The wire travels 679 mm, so it cuts right through a board 600 mm wide.
+4. Hold the upper part before you open the jaw, take the piece out, lower the rest and cut again.
 
 ## Base plate
 
@@ -93,15 +81,16 @@ The short position keeps the wire short, and so more accurate, for fuselage slic
 
 - **Rails on strips.** Each rail is screwed from below to its own 18 mm plywood strip. The strip is clamped to the plate from above with four M8 screws and located by two dowel pins. To change the distance, move the right strip; its rail stays straight.
 - **Room for the tower motor.** The motor of the vertical axis hangs beside the rail. In the original CAD parts that leaves only 2 to 3 mm above a flat plate; the strip makes it about 20 mm.
-- **Stops for the foam.** A grid of 8 mm holes takes dowel pins. They also hold the foam supports.
+- **Holes for the foam supports.** The fixed support sits on dowel pins in a grid of 8 mm holes, which also takes stops. The sliding jaw is screwed to tee nuts.
 - **Stiffening.** Two 40x40 profiles (slot 10) run across below the plate.
 
 | File | Content |
 |---|---|
-| [base_plate.dxf](base_plate/base_plate.dxf) | plate, 850 x 800 mm, 21 mm plywood |
-| [strip_left.dxf](base_plate/strip_left.dxf), [strip_right.dxf](base_plate/strip_right.dxf) | rail strips, 100 x 750 mm, 18 mm plywood |
-| [support_board.dxf](base_plate/support_board.dxf), [support_foot.dxf](base_plate/support_foot.dxf) | foam support, 18 mm plywood, two of each |
-| [upper_guide.dxf](base_plate/upper_guide.dxf) | upper guide for whole boards, 18 mm plywood, two |
+| [base_plate.dxf](base_plate/base_plate.dxf) | plate, 850 x 890 mm, 21 mm plywood |
+| [strip_left.dxf](base_plate/strip_left.dxf), [strip_right.dxf](base_plate/strip_right.dxf) | rail strips, 100 x 840 mm, 18 mm plywood |
+| [support_board.dxf](base_plate/support_board.dxf) | board of a foam support, 18 mm plywood, two |
+| [support_foot_fixed.dxf](base_plate/support_foot_fixed.dxf), [support_foot_jaw.dxf](base_plate/support_foot_jaw.dxf) | feet of the fixed support and of the sliding jaw, 18 mm plywood |
+| [upper_guide.dxf](base_plate/upper_guide.dxf) | upper guide, 18 mm plywood, two |
 | [base_plate.py](base_plate/base_plate.py) | all dimensions; writes the DXF files and the drawing |
 
 The DXF files are in millimetres, seen from above, with one layer per kind of hole. The counterbores of the M4 holes (10 mm wide, 4 mm deep) are on the **underside** of the strips. Drill a test hole for your tee nuts and dowels first.
@@ -116,25 +105,30 @@ blender --background --factory-startup --python render/render.py
 
 The first two need only Python's standard library. They stop if two holes come too close to each other or to an edge, or if a support gets in the way of the wire.
 
-Each support also needs a ledge, a batten 25 x 18 x 605 mm (between the arms), screwed to the inside of the board with its top at 115 mm. The foot is screwed to the outside. Keep screws below the lowest wire.
+The feet are screwed to the outside of the support boards. Two kinds of battens complete them, 18 mm thick like the boards:
+
+- a ledge, 18 x 18 x 695 mm, on the inside of the fixed support, between the arms, with its top at 115 mm
+- a batten 60 x 18 x 775 mm on the rail of each upper guide. It fills the space above the arms, so that the guide is flush with the support.
+
+Keep all screws out of the reach of the wire.
 
 ### Hardware for the plate
 
 | Part | Quantity |
 |---|---|
-| Tee nuts M8 | 12 |
-| Screws M8x40 with washers | 8 |
+| Tee nuts M8 | 26 |
+| Screws M8x40 with washers | 10 |
+| Star knobs M8x40 with washers, for the jaw | 3 |
 | Bolts M8x50 with washers and wing nuts, for the upper guides | 8 |
-| Dowel pins 8 mm | 4 for the strips, 6 for the supports, plus some as stops |
-| Screw clamp, opening 150 mm or more | 2 |
+| Dowel pins 8 mm | 4 for the strips, 3 for the fixed support, plus some as stops |
 | Cap screws M4x20 with washers, T-nuts M4 for slot 6 | 12 each |
 | Countersunk screws M8 with T-nuts for slot 10 | 6 |
 | Profile 40x40, slot 10, 850 mm | 2 |
 
 ## Changes to the original parts list
 
-- **V-Slot 20x40 only.** Each rail is two of them side by side instead of one 40x40 (4x 700 mm). Each tower is a single one (2x 400 mm). An ordinary 40x40 profile does not work, because the wheels need V-shaped slots 20 mm apart. The lengths are derived from the original STL files and pictures: 700 mm from the position of the end plates, 400 mm to about 1 cm.
-- **Lead screws T8:** three of 800 mm. Two are shortened for the rails, one is cut in half for the towers, which takes one extra nut.
+- **V-Slot 20x40 only.** Each rail is two of them side by side instead of one 40x40 (4x 790 mm). Each tower is a single one (2x 400 mm). An ordinary 40x40 profile does not work, because the wheels need V-shaped slots 20 mm apart. The original rails are about 700 mm long, judging by the position of the end plates. That gives only 590 mm of travel, not enough for a board 600 mm wide, so mine are 90 mm longer. The 400 mm of the towers are taken from the pictures, to about 1 cm.
+- **Lead screws T8:** three of 800 mm. Two are used in full length for the rails, one is cut in half for the towers, which takes one extra nut.
 - **Four 608 bearings** (8x22x7 mm) for the free ends of the lead screws. The printed parts have seats for them, the original list does not mention them.
 - **Wire guide:** V-groove bearings V624ZZ (4x13x6 mm) and MIG tips M6 for 0.6 mm wire.
 - **Wire:** NiCr, 0.4 mm.

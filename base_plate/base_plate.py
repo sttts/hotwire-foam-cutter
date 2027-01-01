@@ -8,33 +8,34 @@ from pathlib import Path
 HERE = Path(__file__).parent
 
 # base plate, and the strip each rail is screwed to (width, length, its front edge on the plate)
-W, D = 850, 800
-SW, SD, SY = 100, 750, 25
+W, D = 850, 890
+SW, SD, SY = 100, 840, 25
 
-# rail: two V-Slot 20x40 side by side, 700 long; centre of the left one and the centre distances on offer
-RAIL, RAIL_LENGTH, RAIL_Y = 40, 700, 50
+# rail: two V-Slot 20x40 side by side, 790 long; centre of the left one and the centre distances on offer
+RAIL, RAIL_LENGTH, RAIL_Y = 40, 790, 50
 LEFT = 50
 SPACING = (750, 450)
 
 # hole rows along y, and the distance from the rail's centre to the strip's row of clamping screws and dowels
-M8_Y, PIN_Y, M4_Y = (80, 300, 500, 720), (150, 650), (130, 400, 670)
+M8_Y, PIN_Y, M4_Y = (80, 320, 560, 800), (150, 730), (130, 445, 760)
 TO_ROW = 55
 
 # stiffening 40x40 profiles below the plate: their centres and screws
-BEAM_Y, BEAM_X = (200, 600), (220, 395, 620)
+BEAM_Y, BEAM_X = (200, 680), (220, 395, 620)
 
-GRID_X, GRID_Y = range(170, 671, 100), range(100, 751, 50)
+GRID_X, GRID_Y = range(170, 671, 100), range(100, 801, 50)
 
-# foam supports: two boards on edge along y, each with a foot outside that dowels hold in the grid. A block lies on both;
-# a board stands between them on the ledges inside. Each board has an arm at both ends, just outside the reach of the
-# wire: a stop for blocks, and the place to clamp a standing board at its top. The foot has two rows of holes, this far from the board's outer face
-SUPPORT_T, SUPPORT_H, SUPPORT_D, SUPPORT_Y = 18, 130, 685, 35
+# foam supports: two boards on edge along y, with an arm at each end just outside the reach of the wire. The left one is fixed
+# by dowels and two screws, this far from the board's outer face, and has a ledge inside; the right one is a jaw that slides on slots
+SUPPORT_T, SUPPORT_H, SUPPORT_D, SUPPORT_Y = 18, 130, 775, 35
 ARM_D, ARM_H = 40, 400
-FOOT_W, FOOT_ROWS = 67, (30, 55)
-LEDGE_W, LEDGE_Z = 25, 115
+FIXED_X, FOOT_W, FOOT_ROW, FOOT_Y = 170, 67, 30, (150, 400, 750)
+FIXED_SCREW, FIXED_SCREW_Y = 50, (275, 625)
+LEDGE_W, LEDGE_Z = 18, 115
+JAW_X, JAW_Y, JAW_W, SLOT = (300, 350, 400, 600), (130, 440, 750), 77, (11, 66)
 
-# upper guides for whole boards that stand on the plate itself: bolted to the inside of the arms, their rail runs above the
-# highest wire
+# upper guides: bolted to either side of the arms, their rail runs above the highest wire. A batten on the rail fills the
+# space above the arms, so that the guide is flush with the board of the support, or with the ledge
 GUIDE_Z, GUIDE_RAIL = (290, 505), 60
 GUIDE_BOLTS = (310, 345)
 
@@ -43,8 +44,9 @@ KINDS = {
     "TEE_NUT_M8": ("#d85a30", 10, "M8 clamping screws", "plate 10 mm, strip 9 mm"),
     "DOWEL": ("#185fa5", 8, "Dowel pins 8 mm", "2 per position"),
     "M4_CLEARANCE": ("#534ab7", 5, "M4 into the rail", "5 mm, counterbore 10 x 4 below"),
-    "STOP_GRID": ("#777", 8, "Grid for stops 8 mm", "100 x 50 mm"),
+    "STOP_GRID": ("#777", 8, "Grid for dowels 8 mm", "100 x 50 mm"),
     "BEAM_M8": ("#854f0b", 8.5, "M8 countersunk", "into the slot-10 profiles below"),
+    "TEE_NUT_SUPPORT": ("#2b8a5f", 10, "M8 for the supports", "plate 10 mm, tee nut below"),
     "M8_CLEARANCE": ("#d85a30", 9, None, None),
 }
 
@@ -58,7 +60,9 @@ left += [("M8_CLEARANCE", RAIL / 2 + TO_ROW, y - SY) for y in M8_Y] + [("DOWEL",
 right = [(kind, SW - x, y) for kind, x, y in left]
 
 
-foot = [("DOWEL", x, y - SUPPORT_Y) for x in FOOT_ROWS for y in (150, 400, 600)]
+plate += [("TEE_NUT_SUPPORT", x, y) for x in JAW_X for y in JAW_Y]
+plate += [("TEE_NUT_SUPPORT", FIXED_X + FOOT_ROW - FIXED_SCREW, y) for y in FIXED_SCREW_Y]
+foot = [("DOWEL", FOOT_ROW, y - SUPPORT_Y) for y in FOOT_Y] + [("M8_CLEARANCE", FIXED_SCREW, y - SUPPORT_Y) for y in FIXED_SCREW_Y]
 
 
 def support_outline():
@@ -90,20 +94,25 @@ def rectangle(w, d):
     return [(0, 0), (w, 0), (w, d), (0, d)]
 
 
-def write_dxf(name, corners, holes=()):
+def write_dxf(name, corners, holes=(), slots=()):
     # header: millimetres
     out = [0, "SECTION", 2, "HEADER", 9, "$INSUNITS", 70, 4, 0, "ENDSEC", 0, "SECTION", 2, "ENTITIES"]
     for a, b in zip(corners, corners[1:] + corners[:1]):
         out += [0, "LINE", 8, "OUTLINE", 10, a[0], 20, a[1], 30, 0, 11, b[0], 21, b[1], 31, 0]
     for hole in holes:
         out += [0, "CIRCLE", 8, hole[0], 10, hole[1], 20, hole[2], 30, 0, 40, radius(hole)]
+    for x0, x1, y, r in slots:
+        for side in (-r, r):
+            out += [0, "LINE", 8, "SLOT", 10, x0, 20, y + side, 30, 0, 11, x1, 21, y + side, 31, 0]
+        for x, start in ((x0, 90), (x1, 270)):
+            out += [0, "ARC", 8, "SLOT", 10, x, 20, y, 30, 0, 40, r, 50, start, 51, (start + 180) % 360]
     (HERE / name).write_text("\n".join(map(str, out + [0, "ENDSEC", 0, "EOF"])) + "\n")
 
 
 def draw():
     """SVG with the plate, both positions of the right strip, and the left strip on its own."""
     s = []
-    up = lambda y: 900 - y
+    up = lambda y: 1000 - y
 
     def rect(x, y, w, h, fill="none", dash=""):
         s.append(f'<rect x="{x}" y="{up(y + h)}" width="{w}" height="{h}" fill="{fill}" stroke="#333" stroke-width="1.5" stroke-dasharray="{dash}"/>')
@@ -135,11 +144,11 @@ def draw():
         strip_and_rail(LEFT + spacing + RAIL / 2 - SW, LEFT + spacing, dash)
     for hole in plate:
         circle(*hole[1:], radius(hole), KINDS[hole[0]][0])
-    width(LEFT, LEFT + SPACING[1], 812, f"{SPACING[1]} (short)")
-    width(LEFT, LEFT + SPACING[0], 845, f"{SPACING[0]} (long), rail centre to rail centre")
+    width(LEFT, LEFT + SPACING[1], D + 12, f"{SPACING[1]} (short)")
+    width(LEFT, LEFT + SPACING[0], D + 45, f"{SPACING[0]} (long), rail centre to rail centre")
     width(0, W, -28, W)
     depth(-20, 0, D, D, -1)
-    text(W / 2, 880, "Base plate 21 mm, from above", 22, weight="bold")
+    text(W / 2, D + 80, "Base plate 21 mm, from above", 22, weight="bold")
     text(W / 2, -58, "front (motor end)")
 
     # left strip on its own
@@ -150,29 +159,30 @@ def draw():
         circle(ox + hole[1], SY + hole[2], radius(hole), KINDS[hole[0]][0])
     width(ox, ox + SW, -5, SW)
     depth(ox + 120, SY, SY + SD, SD, 1)
-    text(ox + 50, 880, "Left strip 18 mm", 22, weight="bold")
-    text(ox + 50, 853, "right strip mirrored", 16)
+    text(ox + 50, D + 80, "Left strip 18 mm", 22, weight="bold")
+    text(ox + 50, D + 53, "right strip mirrored", 16)
 
     # legend
     for i, (colour, _, title, note) in enumerate(k for k in KINDS.values() if k[2]):
         circle(1180, 700 - i * 75, 8, colour, 4)
         text(1200, 696 - i * 75, title, 18, "start", "bold")
         text(1200, 674 - i * 75, note, 16, "start")
-    text(1168, 300, "dashed: short position", 16, "start")
-    text(1168, 276, "and profiles below the plate", 16, "start")
+    text(1168, 220, "dashed: short position", 16, "start")
+    text(1168, 196, "and profiles below the plate", 16, "start")
 
     (HERE / "base_plate.svg").write_text(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -5 1540 975" width="1540" height="975" font-family="Helvetica,Arial,sans-serif">'
-        f'<rect x="-80" y="-5" width="1540" height="975" fill="#fff"/>{"".join(s)}</svg>\n')
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 5 1540 1065" width="1540" height="1065" font-family="Helvetica,Arial,sans-serif">'
+        f'<rect x="-80" y="5" width="1540" height="1065" fill="#fff"/>{"".join(s)}</svg>\n')
 
 
 if __name__ == "__main__":
     for name, w, d, holes in (("base_plate", W, D, plate), ("strip_left", SW, SD, left), ("strip_right", SW, SD, right),
-                              ("support_foot", FOOT_W, SUPPORT_D, foot)):
+                              ("support_foot_fixed", FOOT_W, SUPPORT_D, foot)):
         check(name, w, d, holes)
         write_dxf(name + ".dxf", rectangle(w, d), holes)
 
     bolts = [("M8_CLEARANCE", y, z) for y in (ARM_D / 2, SUPPORT_D - ARM_D / 2) for z in GUIDE_BOLTS]
+    write_dxf("support_foot_jaw.dxf", rectangle(JAW_W, SUPPORT_D), slots=[(*SLOT, y - SUPPORT_Y, 4.5) for y in JAW_Y])
     write_dxf("support_board.dxf", support_outline(), bolts)
     write_dxf("upper_guide.dxf", guide_outline(), bolts)
     draw()

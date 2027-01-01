@@ -218,27 +218,63 @@ def airfoil():
     return [(x, camber(x) + half(x)) for x in reversed(xs)] + [(x, camber(x) - half(x)) for x in xs[1:]]
 
 
-def foam_support(hole, row, out):
-    """Board with its arms, foot outside, ledge inside, dowels."""
-    inner, outer, end = C.support(hole, row, out)
-    y0, y1 = B.SUPPORT_Y, B.SUPPORT_Y + B.SUPPORT_D
-    prism(B.support_outline(), inner, outer, lambda u, v, w: (w, y0 + u, v), "plywood")
-    box(*sorted((outer, end)), y0, y1, 0, 18, "strip")
-    box(*sorted((inner, inner - out * B.LEDGE_W)), y0 + B.ARM_D, y1 - B.ARM_D, B.LEDGE_Z - 18, B.LEDGE_Z, "strip")
-    for _, x, y in B.foot:
-        rod((outer + out * x, y0 + y, 18), (outer + out * x, y0 + y, 25 if x == B.FOOT_ROWS[row] else 18.4), 8, "steel" if x == B.FOOT_ROWS[row] else "black")
+def knob(x, y, z):
+    """Star knob with its washer."""
+    rod((x, y, z), (x, y, z + 2), 20, "steel")
+    rod((x, y, z + 2), (x, y, z + 14), 16, "black")
+    rod((x, y, z + 14), (x, y, z + 26), 38, "black")
 
 
-def scene(name, spacing, towers, wire_z, supports, foam, target, eye):
+def plate_with_slots(x0, x1, y0, y1, slots, y_half):
+    """Foot of the jaw: strips between and beside slots along x."""
+    edges = [y0, *(y + s * y_half for y in slots for s in (-1, 1)), y1]
+    for a, b in zip(edges[::2], edges[1::2]):
+        box(x0, x1, a, b, 0, 18, "strip")
+    for y in slots:
+        box(x0, x0 + B.SLOT[0], y - y_half, y + y_half, 0, 18, "strip")
+        box(x0 + B.SLOT[1], x1, y - y_half, y + y_half, 0, 18, "strip")
+
+
+def supports(gap, guides, deep):
+    """Fixed support on the left and sliding jaw on the right; guides: with the upper guides on; deep: the fixed one inside."""
+    y0, y1, t, jaw = B.SUPPORT_Y, B.SUPPORT_Y + B.SUPPORT_D, B.SUPPORT_T, C.FIXED + gap
+    for x in (C.FIXED - t, jaw):
+        prism(B.support_outline(), x, x + t, lambda u, v, w: (w, y0 + u, v), "plywood")
+
+    # fixed: foot with dowels and screws, ledge
+    outer = C.FIXED - t
+    box(outer - B.FOOT_W, outer, y0, y1, 0, 18, "strip")
+    box(C.FIXED, C.FIXED + B.LEDGE_W, y0 + B.ARM_D, y1 - B.ARM_D, B.LEDGE_Z - 18, B.LEDGE_Z, "strip")
+    for y in B.FOOT_Y:
+        rod((outer - B.FOOT_ROW, y, 18), (outer - B.FOOT_ROW, y, 25), 8, "steel")
+    for y in B.FIXED_SCREW_Y:
+        rod((outer - B.FIXED_SCREW, y, 18), (outer - B.FIXED_SCREW, y, 24), 13, "black")
+
+    # jaw: slotted foot held by knobs
+    plate_with_slots(jaw + t, jaw + t + B.JAW_W, y0, y1, B.JAW_Y, 4.5)
+    for y in B.JAW_Y:
+        knob(C.jaw_hole(gap), y, 18)
+    if not guides:
+        return
+
+    # upper guides with their battens, bolted through the arms
+    for arm, x, batten in ((C.FIXED - t, C.FIXED if deep else C.FIXED - 2 * t, C.FIXED - t), (jaw, jaw + t, jaw)):
+        prism(B.guide_outline(), x, x + t, lambda u, v, w: (w, y0 + u, v), "strip")
+        box(batten, batten + t, y0, y1, B.GUIDE_Z[1] - B.GUIDE_RAIL, B.GUIDE_Z[1], "plywood")
+        for y in (y0 + B.ARM_D / 2, y1 - B.ARM_D / 2):
+            for z in B.GUIDE_BOLTS:
+                rod((min(arm, x) - 7, y, z), (max(arm, x) + t + 7, y, z), 13, "steel")
+
+
+def scene(name, spacing, towers, wire_z, clamping, foam, target, eye):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     box(0, B.W, 0, B.D, -21, 0, "plywood")
     for kind, x, y in B.plate:
-        if kind == "STOP_GRID":
-            rod((x, y, 0), (x, y, 0.4), 8, "black")
+        if kind in ("STOP_GRID", "TEE_NUT_SUPPORT"):
+            rod((x, y, 0), (x, y, 0.4), B.KINDS[kind][1], "black")
     for y in B.BEAM_Y:
         box(0, B.W, y - 20, y + 20, -61, -21, "aluminium")
-    for place in supports:
-        foam_support(*place)
+    supports(*clamping)
     foam()
     left, right = machine(B.LEFT, -1, towers[0], wire_z[0]), machine(B.LEFT + spacing, 1, towers[1], wire_z[1])
     rod(left[0], right[0], 1.8, "wire")
@@ -271,71 +307,38 @@ def scene(name, spacing, towers, wire_z, supports, foam, target, eye):
 
 
 def wing_block():
-    """Block lying on both supports against their arms; a tapered wing panel is marked on its ends."""
+    """Block lying on both supports; a tapered wing panel is marked on its ends."""
     top = B.SUPPORT_H
     box(125, 725, 270, 680, top, top + 100, "foam")
     outline(airfoil(), 124.5, 725.5, lambda u, v, end: (310 + 60 * end + u * (330 - 90 * end), top + 45 + v * (330 - 90 * end)))
 
 
-def standing_board(places=C.STANDING, thick=C.BOARD_T, bar_t=C.BAR_T, both_ends=False):
-    """Board between the supports: wedges press a bar against its foot, a clamp over the arms holds its top, at both
-    ends for thin boards."""
-    left, right = (C.support(*place)[0] for place in places)
-    x1, bar = left + thick, left + thick + bar_t
-    y0, arm = B.SUPPORT_Y + B.ARM_D, B.SUPPORT_Y + B.SUPPORT_D - B.ARM_D
-    box(left, x1, B.SUPPORT_Y if both_ends else y0, arm + B.ARM_D, B.LEDGE_Z, B.LEDGE_Z + 300, "foam")
-    box(x1, bar, y0, arm, B.LEDGE_Z, B.SUPPORT_H, "strip")
-
-    # pairs of wedges between bar and support: one stays, the other is driven in along it
-    for y in (130, 340, 550):
-        for colour, shape in (("nut", [(bar, y), (bar + 5, y), (right - 5, y + 80), (bar, y + 80)]), ("print", [(right, y - 15), (right, y + 65), (right - 5, y + 65), (bar + 5, y - 15)])):
-            prism(shape, B.LEDGE_Z, B.SUPPORT_H, lambda u, v, w: (u, v, w), colour)
-
-    # packing and screw clamp at the arms
-    for y in (B.SUPPORT_Y + B.ARM_D / 2, arm + B.ARM_D / 2)[0 if both_ends else 1:]:
-        box(x1, right, y - B.ARM_D / 2, y + B.ARM_D / 2, B.ARM_H - 60, B.ARM_H, "strip")
-        z, outer = B.ARM_H - 30, (left - B.SUPPORT_T, right + B.SUPPORT_T)
-        box(outer[0] - 30, outer[1] + 45, y - 5, y + 5, z + 65, z + 85, "steel")
-        box(outer[0] - 30, outer[0] - 8, y - 6, y + 6, z - 10, z + 65, "black")
-        box(outer[1] + 20, outer[1] + 36, y - 6, y + 6, z - 12, z + 90, "black")
-        rod((outer[0] - 8, y, z), (outer[0], y, z), 20, "black")
-        rod((outer[1], y, z), (outer[1] + 6, y, z), 20, "black")
-        rod((outer[1] + 6, y, z), (outer[1] + 70, y, z), 9, "steel")
-        rod((outer[1] + 70, y, z), (outer[1] + 150, y, z), 26, "nut")
-
-    for centre in (220, 500):
+def piece(thick):
+    """Piece of a board on the ledge, clamped between support and jaw; two fuselage slices are marked."""
+    x0, x1, y0 = C.FIXED, C.FIXED + thick, C.WIRE_Y[0] + 30
+    box(x0, x1, y0, y0 + C.PIECE[0], B.LEDGE_Z, B.LEDGE_Z + C.PIECE[1], "foam")
+    for centre in (y0 + 155, y0 + 445):
         shape = [(math.copysign(abs(math.cos(t)) ** 0.7, math.cos(t)), math.copysign(abs(math.sin(t)) ** 0.8, math.sin(t))) for t in (i * math.pi / 40 for i in range(80))]
-        outline(shape, left - 0.5, x1 + 0.5, lambda u, v, end: (centre + u * (125 - 8 * end), 275 + v * (120 - 8 * end)))
+        outline(shape, x0 - 0.5, x1 + 0.5, lambda u, v, end: (centre + u * (125 - 8 * end), 285 + v * (120 - 8 * end)))
 
 
 def whole_board():
-    """Full XPS board standing on the plate between ledges and upper guides; a piece of 600 x 400 is being cut off."""
-    left, right = (C.support(*place)[0] for place in C.DEEP)
-    mid, y0 = (left + right) / 2, C.WIRE_Y[0] + 3
-    x0, x1 = mid - 25, mid + 25
-    box(x0, x1, y0, y0 + 600, 0, 1250, "foam")
-    outline([(0, 400), (C.WIRE_Y[1] - y0, 400)], x0 - 0.5, x1 + 0.5, lambda u, v, end: (y0 + u, v))
-    for inner, face, out in ((left, x0, 1), (right, x1, -1)):
-        guide = inner + out * B.SUPPORT_T
-        prism(B.guide_outline(), inner, guide, lambda u, v, w: (w, B.SUPPORT_Y + u, v), "strip")
-        for y in (B.SUPPORT_Y + B.ARM_D / 2, B.SUPPORT_Y + B.SUPPORT_D - B.ARM_D / 2):
-            for z in B.GUIDE_BOLTS:
-                rod((inner - out * (B.SUPPORT_T + 7), y, z), (guide + out * 3, y, z), 13, "steel")
-
-        # wedges from above between guide and board
-        for y in (150, 375, 600):
-            prism([(guide, 440), (guide, 520), (face, 520), ((guide + face) / 2, 440)], y - 20, y + 20, lambda u, v, w: (u, w, v), "nut")
+    """Full XPS board standing on the plate beside the ledge; a piece is being cut off across its whole width."""
+    x0, y0 = C.FIXED + B.LEDGE_W, C.WIRE_Y[0] + 30
+    box(x0, x0 + C.BOARD_T, y0, y0 + C.PIECE[0], 0, 1250, "foam")
+    outline([(y0, C.PIECE[1]), (y0 + C.PIECE[0], C.PIECE[1])], x0 - 0.5, x0 + C.BOARD_T + 0.5, lambda u, v, end: (u, v))
 
 
-LONG, SHORT = (B.SPACING[0], (470, 485), (205, 190), C.LYING, wing_block), (B.SPACING[1], (190, 190), (300, 300), C.STANDING, standing_board)
+LONG = B.SPACING[0], (470, 485), (205, 190), (C.LYING, False, False), wing_block
+SHORT = B.SPACING[1], (237, 237), (300, 300), (C.STANDING, True, False), lambda: piece(C.BOARD_T)
 SCENES = {
-    "whole_board": (B.SPACING[1], (385, 385), (400, 400), C.DEEP, whole_board, (330, 400, 560), (2250, -2350, 1750)),
-    "wing_block": (*LONG, (370, 400, 150), (1250, -1560, 1180)),
-    "standing_board": (*SHORT, (270, 390, 180), (1180, -1380, 1080)),
-    "thin_board": (B.SPACING[1], (190, 190), (300, 300), C.THIN, lambda: standing_board(C.THIN, 20, 18, True), (300, 400, 220), (1150, 1300, 860)),
-    "clamping": (*SHORT, (300, 470, 210), (1130, 1230, 830)),
-    "tower": (*SHORT, (535, 195, 275), (1230, -560, 700)),
-    "wire_guide": (*SHORT, (548, 165, 303), (745, -85, 405)),
+    "wing_block": (*LONG, (370, 430, 150), (1300, -1640, 1240)),
+    "slices": (*SHORT, (290, 430, 210), (1330, -1500, 1180)),
+    "jaw": (*SHORT, (330, 420, 210), (1250, 1420, 900)),
+    "thin_board": (B.SPACING[1], (237, 237), (300, 300), (20, True, False), lambda: piece(20), (330, 420, 210), (1250, 1420, 900)),
+    "whole_board": (B.SPACING[1], (430, 430), (400, 400), (C.DEEP, True, True), whole_board, (330, 430, 560), (2250, -2350, 1750)),
+    "tower": (*SHORT, (535, 240, 275), (1230, -510, 700)),
+    "wire_guide": (*SHORT, (548, 212, 303), (745, -38, 405)),
 }
 
 # all pictures, or those named after "--"

@@ -8,8 +8,8 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "base_plate"))
-from base_plate import (ARM_D, ARM_H, D, FOOT_ROWS, FOOT_W, GUIDE_RAIL, GUIDE_Z, LEDGE_W, LEDGE_Z, LEFT, RAIL, RAIL_LENGTH, RAIL_Y, SD, SPACING, SUPPORT_D,
-                        SUPPORT_H, SUPPORT_T, SUPPORT_Y, SW, SY, W)
+from base_plate import (ARM_D, ARM_H, D, FIXED_X, FOOT_ROW, FOOT_W, GUIDE_RAIL, GUIDE_Z, JAW_W, JAW_X, LEDGE_W, LEDGE_Z, LEFT, RAIL,
+                        RAIL_LENGTH, RAIL_Y, SD, SLOT, SPACING, SUPPORT_D, SUPPORT_H, SUPPORT_T, SUPPORT_Y, SW, SY, W)
 
 # heights: strip, rail, plate of the horizontal carriage, tower (one V-Slot 20x40), its top mount
 STRIP = 18
@@ -29,49 +29,46 @@ TOWER_Y = (RAIL_Y + 58, RAIL_Y + RAIL_LENGTH - 53)
 WIRE_OFFSET = 26
 WIRE_Y = tuple(y - WIRE_OFFSET for y in TOWER_Y)
 
-# supports as (x of the grid hole, row of the foot, direction of the foot): for a standing board, and for a block
-STANDING = ((170, 0, -1), (370, 1, 1))
-THIN = ((170, 1, -1), (370, 1, 1))
-DEEP = ((170, 0, -1), (370, 0, 1))
-LYING = ((270, 0, -1), (570, 0, 1))
-
-# standing board: thickness, and the bar that the wedges press against it
-BOARD_T, BAR_T = 50, 12
+# inner face of the fixed support, and the gaps to the jaw: for slices from a 50 mm piece, for a block, and for a whole
+# board, which stands beside the ledge
+FIXED = FIXED_X + FOOT_ROW + SUPPORT_T
+BOARD_T = 50
+STANDING, LYING, DEEP = BOARD_T, 320, LEDGE_W + BOARD_T
+PIECE = (600, 400)
 FOAM = "#a9cdea"
 
 
-def support(hole, row, out):
-    """Inner and outer face of the board and the end of the foot, across."""
-    outer = hole - out * FOOT_ROWS[row]
-    return outer - out * SUPPORT_T, outer, outer + out * FOOT_W
+def jaw_hole(gap):
+    """Column of tee nuts that the slots of the jaw reach at this gap."""
+    return next(x for x in JAW_X if SLOT[0] <= x - (FIXED + gap + SUPPORT_T) <= SLOT[1])
 
 
 def check():
-    print(f"wire: {WIRE_Y[1] - WIRE_Y[0]} mm front to back (y {WIRE_Y[0]} to {WIRE_Y[1]}), {WIRE_Z[1] - WIRE_Z[0]} mm high (z {WIRE_Z[0]} to {WIRE_Z[1]})")
-    assert SUPPORT_H < WIRE_Z[0]
+    travel = WIRE_Y[1] - WIRE_Y[0]
+    print(f"wire: {travel} mm front to back (y {WIRE_Y[0]} to {WIRE_Y[1]}), {WIRE_Z[1] - WIRE_Z[0]} mm high (z {WIRE_Z[0]} to {WIRE_Z[1]})")
+    assert travel > PIECE[0] + 20 and SUPPORT_H < WIRE_Z[0] and GUIDE_Z[1] - GUIDE_RAIL > WIRE_Z[1]
     assert SUPPORT_Y + ARM_D < WIRE_Y[0] and SUPPORT_Y + SUPPORT_D - ARM_D > WIRE_Y[1]
-    for spacing, supports in zip(SPACING, (LYING, STANDING)):
-        # feet between the strips, foam between the towers
-        assert support(*supports[0])[2] >= LEFT - RAIL / 2 + SW and support(*supports[1])[2] <= LEFT + spacing + RAIL / 2 - SW
-        print(f"rails {spacing} apart: foam up to {spacing + 2 * 9 - 8} mm along the wire")
-    left, right = (support(*place)[0] for place in DEEP)
-    assert GUIDE_Z[1] - GUIDE_RAIL > WIRE_Z[1]
-    print(f"whole boards: up to {right - left - 2 * LEDGE_W} mm thick between the ledges, {right - left - 2 * SUPPORT_T} mm between the guides, pieces up to {WIRE_Z[1]} mm")
-    gaps = sorted({support(370, b, 1)[0] - support(170, a, -1)[0] for a in (0, 1) for b in (0, 1)})
-    print("supports 200 apart hold boards in gaps of", gaps, "mm")
+    for spacing in SPACING:
+        # feet between the strips, foam between the towers; the jaw's slots must reach a tee nut at every gap of a board
+        strips = LEFT - RAIL / 2 + SW, LEFT + spacing + RAIL / 2 - SW
+        widest = int(strips[1] - JAW_W - SUPPORT_T - FIXED)
+        assert FIXED - SUPPORT_T - FOOT_W >= strips[0]
+        for gap in range(0, 110 if spacing == SPACING[0] else widest):
+            jaw_hole(gap)
+        print(f"rails {spacing} apart: foam up to {spacing + 10} mm along the wire, jaw opens to {widest} mm")
 
 
 def draw():
     s = []
 
     def rect(ox, x, z, w, h, fill, extra=""):
-        s.append(f'<rect x="{ox + x:g}" y="{520 - z - h:g}" width="{w:g}" height="{h:g}" fill="{fill}" stroke="#333" stroke-width="1.2" {extra}/>')
+        s.append(f'<rect x="{ox + x:g}" y="{640 - z - h:g}" width="{w:g}" height="{h:g}" fill="{fill}" stroke="#333" stroke-width="1.2" {extra}/>')
 
     def text(x, z, t, anchor="middle", size=16, weight="normal", colour="#222"):
-        s.append(f'<text x="{x:g}" y="{520 - z:g}" font-size="{size}" text-anchor="{anchor}" font-weight="{weight}" fill="{colour}">{t}</text>')
+        s.append(f'<text x="{x:g}" y="{640 - z:g}" font-size="{size}" text-anchor="{anchor}" font-weight="{weight}" fill="{colour}">{t}</text>')
 
     def line(x0, z0, x1, z1, colour="#d85a30", width=2.5, dash=""):
-        s.append(f'<path d="M{x0:g} {520 - z0:g}L{x1:g} {520 - z1:g}" stroke="{colour}" stroke-width="{width}" stroke-dasharray="{dash}"/>')
+        s.append(f'<path d="M{x0:g} {640 - z0:g}L{x1:g} {640 - z1:g}" stroke="{colour}" stroke-width="{width}" stroke-dasharray="{dash}"/>')
 
     def dim_z(x, z0, z1, label):
         line(x, z0, x, z1, "#222", 1.5)
@@ -79,43 +76,46 @@ def draw():
             line(x - 7, z, x + 7, z, "#222", 1.5)
         text(x + 10, (z0 + z1) / 2 - 5, label, "start")
 
-    def draw_support(ox, place):
-        inner, outer, end = support(*place)
-        out = place[2]
-        rect(ox, min(inner, outer), 0, SUPPORT_T, SUPPORT_H, "#f0cf98")
-        rect(ox, min(inner, outer), SUPPORT_H, SUPPORT_T, ARM_H - SUPPORT_H, "#f0cf98", 'fill-opacity="0.35"')
-        rect(ox, min(outer, end), 0, FOOT_W, 18, "#e3b878")
-        rect(ox, min(inner, inner - out * LEDGE_W), LEDGE_Z - 18, LEDGE_W, 18, "#e3b878")
+    def draw_supports(ox, gap, deep=False):
+        jaw = FIXED + gap
+        for x, foot, w in ((FIXED - SUPPORT_T, FIXED - SUPPORT_T - FOOT_W, FOOT_W), (jaw, jaw + SUPPORT_T, JAW_W)):
+            rect(ox, x, 0, SUPPORT_T, SUPPORT_H, "#f0cf98")
+            rect(ox, x, SUPPORT_H, SUPPORT_T, ARM_H - SUPPORT_H, "#f0cf98", 'fill-opacity="0.35"')
+            rect(ox, x, GUIDE_Z[1] - GUIDE_RAIL, SUPPORT_T, GUIDE_RAIL, "#e3b878")
+            rect(ox, foot, 0, w, 18, "#e3b878")
+        for x in (FIXED if deep else FIXED - 2 * SUPPORT_T, jaw + SUPPORT_T):
+            rect(ox, x, GUIDE_Z[0], SUPPORT_T, GUIDE_Z[1] - GUIDE_Z[0], "#e3b878", 'fill-opacity="0.6"')
+        rect(ox, FIXED, LEDGE_Z - 18, LEDGE_W, 18, "#e3b878")
 
     # from the side: everything the wire reaches, a standing board on the table
     rect(0, 0, -21, D, 21, "#f3dfbd")
     rect(0, SY, 0, SD, STRIP, "#e3b878")
     rect(0, RAIL_Y, STRIP, RAIL_LENGTH, RAIL, "#9fd6c9")
-    rect(0, SUPPORT_Y + ARM_D, LEDGE_Z, SUPPORT_D - ARM_D, 300, FOAM)
+    rect(0, WIRE_Y[0] + 30, LEDGE_Z, *PIECE, FOAM)
     rect(0, SUPPORT_Y, 0, SUPPORT_D, SUPPORT_H, "#f0cf98", 'fill-opacity="0.85"')
     for y in (SUPPORT_Y, SUPPORT_Y + SUPPORT_D - ARM_D):
         rect(0, y, SUPPORT_H, ARM_D, ARM_H - SUPPORT_H, "#f0cf98", 'fill-opacity="0.85"')
+    rect(0, SUPPORT_Y, GUIDE_Z[1] - GUIDE_RAIL, SUPPORT_D, GUIDE_RAIL, "#e3b878", 'fill-opacity="0.6"')
     rect(0, WIRE_Y[0], WIRE_Z[0], WIRE_Y[1] - WIRE_Y[0], WIRE_Z[1] - WIRE_Z[0], "#d85a30", 'fill-opacity="0.13"')
     for y, dash in zip(TOWER_Y, ("", "8 5")):
         look = f'fill-opacity="{0.55 if not dash else 0}" stroke-dasharray="{dash}"'
         rect(0, y - 48, CARRIAGE[0], 96, 6.3, "#7fa9cc", look)
         rect(0, y - 20, TOWER[0], 40, 400, "#b9a9dc", look)
         rect(0, y - 20, TOWER[1], 40, 13, "#7fa9cc", look)
-    text(D / 2, 530 - 30, "From the side", size=21, weight="bold")
+    text(D / 2, 620, "From the side", size=21, weight="bold")
     text(390, 300, f"wire reaches {WIRE_Y[1] - WIRE_Y[0]} x {WIRE_Z[1] - WIRE_Z[0]} mm", size=20, weight="bold", colour="#993c1d")
-    text(390, 276, "orange: cutting area, blue: foam board 300 high", colour="#444")
+    text(390, 276, f"orange: cutting area, blue: piece {PIECE[0]} x {PIECE[1]}", colour="#444")
     text(390, 50, f"support {SUPPORT_H} mm", colour="#444")
-    dim_z(790, WIRE_Z[0], WIRE_Z[1], WIRE_Z[1] - WIRE_Z[0])
-    dim_z(790, 0, WIRE_Z[0], WIRE_Z[0])
+    dim_z(D - 10, WIRE_Z[0], WIRE_Z[1], WIRE_Z[1] - WIRE_Z[0])
+    dim_z(D - 10, 0, WIRE_Z[0], WIRE_Z[0])
     text(-4, -44, "front", "start")
     text(D, -44, "back", "end")
 
-    def front(ox, spacing, supports, foam):
+    def front(ox, spacing, gap, foam, deep=False):
         right = LEFT + spacing
-        rect(ox, 0, -21, W, 21, "#f3dfbd")
+        rect(ox, 0, -21, W if spacing == SPACING[0] else 620, 21, "#f3dfbd")
         rect(ox, *foam, FOAM)
-        for place in supports:
-            draw_support(ox, place)
+        draw_supports(ox, gap, deep)
         for centre, out in ((LEFT, -1), (right, 1)):
             def part(a, b, z, h, fill):
                 rect(ox, min(centre + out * a, centre + out * b), z, abs(a - b), h, fill)
@@ -130,21 +130,19 @@ def draw():
             part(CARRIAGE_X + 3, CARRIAGE_X - 3, 222, 76, "#3fa08c")
         for z, dash in ((WIRE_Z[0], "9 6"), (250, ""), (WIRE_Z[1], "9 6")):
             line(ox + LEFT - CARRIAGE_X, z, ox + right + CARRIAGE_X, z, dash=dash)
-        text(ox + W / 2, -44, f"foam up to {spacing + 10} mm along the wire")
+        text(ox + (LEFT + right) / 2, -44, f"foam up to {spacing + 10} mm along the wire")
         return ox + (LEFT + right) / 2
 
-    middle = front(930, SPACING[0], LYING, (125, SUPPORT_H, 600, 200))
-    text(middle, 500, "From the front, wing block", size=21, weight="bold")
+    # block for a wing, slices from a piece, whole board
+    middle = front(1030, SPACING[0], LYING, (125, SUPPORT_H, 600, 200))
+    text(middle, 620, "Wing block", size=21, weight="bold")
     text(middle, WIRE_Z[1] - 24, "highest wire", colour="#993c1d")
     text(middle, WIRE_Z[0] + 9, "lowest wire", colour="#993c1d")
-    text(middle, 50, "two supports", colour="#444")
-    left, right = (support(*place)[0] for place in STANDING)
-    for x, w, colour in ((left + BOARD_T, BAR_T, "#8a5a24"), (left + BOARD_T + BAR_T, right - left - BOARD_T - BAR_T, "#3b9a6d")):
-        rect(1900, x, LEDGE_Z, w, SUPPORT_H - LEDGE_Z, colour)
-    text(front(1900, SPACING[1], STANDING, (left, LEDGE_Z, BOARD_T, 300)), 500, "Standing board", size=21, weight="bold")
+    text(front(2000, SPACING[1], STANDING, (FIXED, LEDGE_Z, BOARD_T, PIECE[1])), 620, "Slices", size=21, weight="bold")
+    text(front(2670, SPACING[1], DEEP, (FIXED + LEDGE_W, 0, BOARD_T, 590), deep=True), 620, "Whole board", size=21, weight="bold")
     (HERE / "cutting_area.svg").write_text(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -10 2830 590" width="2830" height="590" font-family="Helvetica,Arial,sans-serif">'
-        f'<rect x="-30" y="-10" width="2830" height="590" fill="#fff"/>{"".join(s)}</svg>\n')
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 0 3620 710" width="3620" height="710" font-family="Helvetica,Arial,sans-serif">'
+        f'<rect x="-30" y="0" width="3620" height="710" fill="#fff"/>{"".join(s)}</svg>\n')
 
 
 if __name__ == "__main__":

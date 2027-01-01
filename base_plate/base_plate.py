@@ -51,16 +51,16 @@ GUSSETS = ((48, 280), (330, 125), (560, 125), (797, 280))
 GUIDE_Z, GUIDE_RAIL = (290, 505), 60
 GUIDE_BOLTS = (310, 345)
 
-# layer: colour in the drawing, hole diameter, legend. The knobs go into threaded inserts DIN 7965 M8x18, 16 mm outside and
-# 12.1 mm between the threads. The dowels are glued into strips and foot, and slide in the plate
-INSERT, INSERT_D = 12.5, 16
+# layer: colour in the drawing, hole diameter, legend. The knobs go into threaded inserts M8x20 with hexagon socket,
+# flange 14 mm, 9.9 mm between the threads. The dowels are glued into strips and foot, and slide in the plate
+INSERT, INSERT_D = 10.5, 14
 KINDS = {
-    "INSERT_STRIP": ("#d85a30", INSERT, "M8 knobs for the strips", "insert 12.5 mm, strip 9 mm"),
+    "INSERT_STRIP": ("#d85a30", INSERT, "M8 knobs for the strips", "insert 10.5 mm, strip 9 mm"),
     "DOWEL": ("#185fa5", 6.1, "Dowel pins 6 x 30 mm", "plate 6.1 mm, strip and foot 6 mm"),
     "DOWEL_GLUED": ("#185fa5", 6, None, None),
     "M4_CLEARANCE": ("#534ab7", 5, "M4 into the rail", "5 mm, counterbore 10 x 4 below"),
     "STOP_GRID": ("#777", 6.1, "Grid for dowels 6 x 45 mm", "6.1 mm, 100 x 50 mm apart"),
-    "INSERT_SUPPORT": ("#2b8a5f", INSERT, "M8 knobs for the supports", "insert 12.5 mm"),
+    "INSERT_SUPPORT": ("#2b8a5f", INSERT, "M8 knobs for the supports", "insert 10.5 mm"),
     "M8_CLEARANCE": ("#d85a30", 9, None, None),
 }
 

@@ -131,13 +131,13 @@ Plywood 21 mm, 850 x 890. Rail centres are 750 (long) or 450 mm (short) apart. O
 
 | Holes in the plate | x | y | Diameter |
 |---|---|---|---|
-| M8 inserts for the strips | 110, 440, 740 | 80, 800 | 12.5 |
+| M8 inserts for the strips | 110, 440, 740 | 80, 800 | 10.5 |
 | Dowels for the strips | 110, 440, 740 | 150, 730 | 6.1 |
-| Inserts for the jaw | 300 to 650 in steps of 50 | 130, 440, 750 | 12.5 |
-| Inserts for the fixed support | 150 | 275, 625 | 12.5 |
+| Inserts for the jaw | 300 to 650 in steps of 50 | 130, 440, 750 | 10.5 |
+| Inserts for the fixed support | 150 | 275, 625 | 10.5 |
 | Dowel grid | 170 to 670 in steps of 100 | 100 to 800 in steps of 50 | 6.1 |
 
-The knobs go into threaded inserts for wood, DIN 7965 M8x18: 16 mm outside, 12.1 mm between the threads, 18 mm long, with a slot. They are turned in **from below** until they are flush, slot down. Their plain bore then points up and guides the screw into the thread. Measured on one batch; try the hole of 12.5 mm in a scrap first, and make it 13 mm if the plywood bulges.
+The knobs go into threaded inserts for wood, M8x20 with hexagon socket and a flange of 14 mm. They are turned in **from below**, so that the knob pulls the flange against the plate; countersink the hole until the flange is flush. The hole of 10.5 mm is **provisional**: it comes from one sample with 9.9 mm between the threads. Measure the inserts you get and try the hole in a scrap of the same plywood before routing the plate. Too small, and the plywood bulges. Similar inserts of other makes need other holes: change `INSERT` in `base_plate.py`.
 
 Each strip is located by two dowels and held by two star knobs M8x40. Dowels alone do not do: wire and upper guides pull sideways high above the plate, by a rough estimate with 2 to 4 Nm, about as much as the own weight of a module holds against it.
 
@@ -227,7 +227,7 @@ Profiles, screws and the like:
 | Bearing V624ZZ | 2 | wire |
 | MIG tip M6, 0.6 mm | 2 | wire |
 | Spring reel with steel cable | 2 | wire |
-| Threaded insert DIN 7965 M8x18 | 32 | 6 strips, 24 jaw, 2 fixed support |
+| Threaded insert M8x20, hexagon socket, flange 14 | 32 | 6 strips, 24 jaw, 2 fixed support |
 | Star knob M8x40 with washer, 38 mm wide at most | 9 | 4 strips, 2 fixed support, 3 jaw |
 | Bolt M8x50, two washers, wing nut | 8 | upper guides |
 | Dowel pin, steel, 6 x 30 mm | 7 | 4 strips, 3 fixed support |
@@ -295,7 +295,7 @@ Not checked at all: stiffness, clamping force, the DXF files in CAM software, th
 | Jaw and guide in one piece | separate clamps at the top | closing the jaw clamps bottom and top together |
 | Narrow supports | solid boxes | weight, and any width can be set |
 | Arms at both ends | one at the back | both guides need two legs |
-| Threaded inserts | tee nuts | nothing sticks out below, and they were at hand |
+| Threaded inserts | tee nuts | nothing sticks out below |
 | Dowels and star knobs | dowels alone, or screws | dowels alone would tip, screws need a tool |
 | Gussets of plywood | steel angles | cut with the rest; nothing of metal near the wire |
 | Gussets outside | inside | the inside is the face that holds the foam |

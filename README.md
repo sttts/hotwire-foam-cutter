@@ -2,25 +2,59 @@
 
 A 4-axis CNC hot-wire cutter for XPS foam: wing cores with taper and washout, and fuselage slices for RC models.
 
-The machine is **[Michael Rechtin's design](https://github.com/MichaelRechtin/CNC-Hotwire-Foam-Cutter)**. This repository only holds what I change or add: a router-drilled base plate on which the distance between the two towers can be changed, and a parts list that works where V-Slot 40x40 is hard to get.
+The machine is **[Michael Rechtin's design](https://github.com/MichaelRechtin/CNC-Hotwire-Foam-Cutter)**. This repository only holds what I change or add: a router-drilled base plate on which the distance between the two towers can be changed, supports that hold the foam, and a parts list that works where V-Slot 40x40 is hard to get.
 
 > **Status:** parts are ordered, nothing is built yet. The drawings are a draft. Hole distances are checked by the script, not on a real machine.
 
-![Base plate](base_plate/base_plate.svg)
+![Wing block in the long position](render/wing_block.png)
+
+The pictures show a simplified model of my own, not the original CAD: the printed parts are only hinted at.
+
+## Cutting area
+
+![Cutting area](cutting_area/cutting_area.svg)
+
+The wire reaches about **590 mm front to back and 300 mm up**. It cannot go lower than about 134 mm above the plate, because the towers stand on rail, strip and carriage. So the foam has to stand high. The supports end just below the lowest wire, so that hardly any foam is lost.
+
+Along the wire, foam may be up to about 760 mm wide in the long position and 460 mm in the short one.
+
+These numbers are worked out from the original STL files and usual sizes of couplers and wheels. Trust them to about 5 mm, and measure the lowest wire on the finished machine **before** cutting the supports to height. [cutting_area.py](cutting_area/cutting_area.py) holds the numbers.
+
+## Holding the foam
+
+Two narrow plywood supports carry the foam. Each has a foot that dowel pins hold in the grid of the base plate, so they can be set to any width and work in both positions of the rails.
+
+**Blocks for wings** lie across both supports, against the arms at the back. Double-sided tape keeps them in place.
+
+**Standing boards** for fuselage slices go between the supports:
+
+![Clamping a standing board](render/clamping.png)
+
+1. Set the supports to a gap a little wider than the board. With the feet two grid holes (200 mm) apart, the two rows of holes give gaps of 54, 79 and 104 mm.
+2. Stand the board on the ledges, against one support.
+3. At the bottom, three pairs of wedges press a wooden bar against the board over its whole length. All of it ends at 130 mm, below the lowest wire.
+4. At the back, put a piece of packing beside the board and a screw clamp over both arms. That keeps the board upright. The arms start 9 mm behind the reach of the wire, so the metal clamp is out of its way.
+
+About 2 cm are lost at the bottom and 4 cm at the back. Cut the front slice first, so that the rest stays clamped.
+
+![Standing board in the short position](render/standing_board.png)
 
 ## Base plate
+
+![Base plate](base_plate/base_plate.svg)
 
 The short position keeps the wire short, and so more accurate, for fuselage slices. The long one is for wing panels up to about 60 cm, the usual width of an XPS board.
 
 - **Rails on strips.** Each rail is screwed from below to its own 18 mm plywood strip. The strip is clamped to the plate from above with four M8 screws and located by two dowel pins. To change the distance, move the right strip; its rail stays straight.
 - **Room for the tower motor.** The motor of the vertical axis hangs beside the rail. In the original CAD parts that leaves only 2 to 3 mm above a flat plate; the strip makes it about 20 mm.
-- **Stops for the foam.** A grid of 8 mm holes takes dowel pins. The foam lies on a sacrificial XPS sheet.
+- **Stops for the foam.** A grid of 8 mm holes takes dowel pins. They also hold the foam supports.
 - **Stiffening.** Two 40x40 profiles (slot 10) run across below the plate.
 
 | File | Content |
 |---|---|
 | [base_plate.dxf](base_plate/base_plate.dxf) | plate, 850 x 800 mm, 21 mm plywood |
 | [strip_left.dxf](base_plate/strip_left.dxf), [strip_right.dxf](base_plate/strip_right.dxf) | rail strips, 100 x 750 mm, 18 mm plywood |
+| [support_board.dxf](base_plate/support_board.dxf), [support_foot.dxf](base_plate/support_foot.dxf) | foam support, 18 mm plywood, two of each |
 | [base_plate.py](base_plate/base_plate.py) | all dimensions; writes the DXF files and the drawing |
 
 The DXF files are in millimetres, seen from above, with one layer per kind of hole. The counterbores of the M4 holes (10 mm wide, 4 mm deep) are on the **underside** of the strips. Drill a test hole for your tee nuts and dowels first.
@@ -29,9 +63,13 @@ After changing a dimension, run:
 
 ```bash
 python3 base_plate/base_plate.py
+python3 cutting_area/cutting_area.py
+blender --background --factory-startup --python render/render.py
 ```
 
-It needs only Python's standard library and stops if two holes come too close to each other or to an edge.
+The first two need only Python's standard library. They stop if two holes come too close to each other or to an edge, or if a support gets in the way of the wire.
+
+Each support also needs a ledge, a batten 25 x 18 x 605 mm, screwed to the inside of the board with its top at 115 mm. The foot is screwed to the outside. Keep screws below the lowest wire.
 
 ### Hardware for the plate
 
@@ -39,14 +77,15 @@ It needs only Python's standard library and stops if two holes come too close to
 |---|---|
 | Tee nuts M8 | 12 |
 | Screws M8x40 with washers | 8 |
-| Dowel pins 8 mm | 4, plus some as stops |
+| Dowel pins 8 mm | 4 for the strips, 6 for the supports, plus some as stops |
+| Screw clamp, opening 150 mm or more | 1 |
 | Cap screws M4x20 with washers, T-nuts M4 for slot 6 | 12 each |
 | Countersunk screws M8 with T-nuts for slot 10 | 6 |
 | Profile 40x40, slot 10, 850 mm | 2 |
 
 ## Changes to the original parts list
 
-- **V-Slot 20x40, two side by side**, instead of 40x40: 4x 700 mm and 4x 400 mm. An ordinary 40x40 profile does not work, because the wheels need V-shaped slots 20 mm apart. The lengths are derived from the original STL files and pictures: 700 mm from the position of the end plates, 400 mm to about 1 cm.
+- **V-Slot 20x40 only.** Each rail is two of them side by side instead of one 40x40 (4x 700 mm). Each tower is a single one (2x 400 mm). An ordinary 40x40 profile does not work, because the wheels need V-shaped slots 20 mm apart. The lengths are derived from the original STL files and pictures: 700 mm from the position of the end plates, 400 mm to about 1 cm.
 - **Lead screws T8:** three of 800 mm. Two are shortened for the rails, one is cut in half for the towers, which takes one extra nut.
 - **Four 608 bearings** (8x22x7 mm) for the free ends of the lead screws. The printed parts have seats for them, the original list does not mention them.
 - **Wire guide:** V-groove bearings V624ZZ (4x13x6 mm) and MIG tips M6 for 0.6 mm wire.

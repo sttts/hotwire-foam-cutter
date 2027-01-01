@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Base plate and rail strips of the hot-wire cutter: writes the DXF files for the router and the SVG drawing.
+"""Base plate, rail strips and foam supports of the hot-wire cutter: writes the DXF files for the router and the SVG drawing.
 
 Millimetres, origin at the front left corner, x across (along the wire), y to the back. Standard library only."""
 import math
@@ -18,10 +18,20 @@ SPACING = (750, 450)
 
 # hole rows along y, and the distance from the rail's centre to the strip's row of clamping screws and dowels
 M8_Y, PIN_Y, M4_Y = (80, 300, 500, 720), (150, 650), (130, 400, 670)
-ARM = 55
+TO_ROW = 55
 
 # stiffening 40x40 profiles below the plate: their centres and screws
 BEAM_Y, BEAM_X = (200, 600), (220, 395, 620)
+
+GRID_X, GRID_Y = range(170, 671, 100), range(100, 751, 50)
+
+# foam supports: two boards on edge along y, each with a foot outside that dowels hold in the grid. A block lies on both;
+# a board stands between them on the ledges inside. Each board ends in an arm at the back, behind the reach of the wire: a
+# stop for blocks, and the place to clamp a standing board at its top. The foot has two rows of holes, this far from the board's outer face
+SUPPORT_T, SUPPORT_H, SUPPORT_D, SUPPORT_Y = 18, 130, 645, 75
+ARM_D, ARM_H = 40, 400
+FOOT_W, FOOT_ROWS = 67, (30, 55)
+LEDGE_W, LEDGE_Z = 25, 115
 
 # layer: colour in the drawing, hole diameter, legend
 KINDS = {
@@ -34,13 +44,16 @@ KINDS = {
 }
 
 # holes as (layer, x, y); the strip has its own origin, drawn for the left side
-rows = [LEFT + ARM] + [LEFT + s - ARM for s in SPACING]
+rows = [LEFT + TO_ROW] + [LEFT + s - TO_ROW for s in SPACING]
 plate = [("TEE_NUT_M8", x, y) for x in rows for y in M8_Y] + [("DOWEL", x, y) for x in rows for y in PIN_Y]
-plate += [("STOP_GRID", x, y) for x in range(170, 671, 100) for y in range(100, 701, 50)]
+plate += [("STOP_GRID", x, y) for x in GRID_X for y in GRID_Y]
 plate += [("BEAM_M8", x, y) for y in BEAM_Y for x in BEAM_X]
 left = [("M4_CLEARANCE", x, y - SY) for x in (RAIL / 2 - 10, RAIL / 2 + 10) for y in M4_Y]
-left += [("M8_CLEARANCE", RAIL / 2 + ARM, y - SY) for y in M8_Y] + [("DOWEL", RAIL / 2 + ARM, y - SY) for y in PIN_Y]
+left += [("M8_CLEARANCE", RAIL / 2 + TO_ROW, y - SY) for y in M8_Y] + [("DOWEL", RAIL / 2 + TO_ROW, y - SY) for y in PIN_Y]
 right = [(kind, SW - x, y) for kind, x, y in left]
+
+
+foot = [("DOWEL", x, y - SUPPORT_Y) for x in FOOT_ROWS for y in (150, 400, 600)]
 
 
 def radius(hole):
@@ -55,10 +68,13 @@ def check(name, w, d, holes):
     assert web >= 8 and edge >= 5
 
 
-def write_dxf(name, w, d, holes):
+def rectangle(w, d):
+    return [(0, 0), (w, 0), (w, d), (0, d)]
+
+
+def write_dxf(name, corners, holes=()):
     # header: millimetres
     out = [0, "SECTION", 2, "HEADER", 9, "$INSUNITS", 70, 4, 0, "ENDSEC", 0, "SECTION", 2, "ENTITIES"]
-    corners = [(0, 0), (w, 0), (w, d), (0, d)]
     for a, b in zip(corners, corners[1:] + corners[:1]):
         out += [0, "LINE", 8, "OUTLINE", 10, a[0], 20, a[1], 30, 0, 11, b[0], 21, b[1], 31, 0]
     for hole in holes:
@@ -133,7 +149,12 @@ def draw():
 
 
 if __name__ == "__main__":
-    for name, w, d, holes in (("base_plate", W, D, plate), ("strip_left", SW, SD, left), ("strip_right", SW, SD, right)):
+    for name, w, d, holes in (("base_plate", W, D, plate), ("strip_left", SW, SD, left), ("strip_right", SW, SD, right),
+                              ("support_foot", FOOT_W, SUPPORT_D, foot)):
         check(name, w, d, holes)
-        write_dxf(name + ".dxf", w, d, holes)
+        write_dxf(name + ".dxf", rectangle(w, d), holes)
+
+    # board of a support with its arm: along y and up
+    inner = SUPPORT_D - ARM_D
+    write_dxf("support_board.dxf", [(0, 0), (SUPPORT_D, 0), (SUPPORT_D, ARM_H), (inner, ARM_H), (inner, SUPPORT_H), (0, SUPPORT_H)])
     draw()

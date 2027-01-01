@@ -52,7 +52,7 @@ Wing panels to be cut have straight pieces up to about 440 mm between changes of
 ```
 base_plate/base_plate.py      all dimensions of wooden parts   -> base_plate/*.dxf, base_plate.svg
         |                                                         |
-        |                                                         +-> cutting_plan/cutting_plan.py -> cutting_plan_18mm.dxf, two .svg
+        |                                                         +-> cutting_plan/cutting_plan.py -> sheet_*.dxf, two .svg
         v
 cutting_area/cutting_area.py  heights of the machine, travels,  -> cutting_area.svg
         |                     checks between machine and wood
@@ -216,7 +216,9 @@ Wood, all measures in mm:
 | Ledge | `ledge.dxf` | 695 x 18 x 18 | 1 |
 | Batten of the upper guide | `batten.dxf` | 775 x 60 x 18 | 2 |
 
-All parts of 18 mm fit on one sheet of **1250 x 1250**, half a standard sheet: see [cutting_plan.svg](cutting_plan/cutting_plan.svg), and `cutting_plan_18mm.dxf` with everything in place. They take 1249 x 1043 with 20 mm of free edge, at least 10 mm apart, so a cutter of up to 8 mm fits. The script checks that no parts overlap. Leave tabs at the long strips and the small gussets.
+All parts of 18 mm fit on **two sheets of 750 x 900**: see [cutting_plan.svg](cutting_plan/cutting_plan.svg), and `sheet_1_18mm.dxf` and `sheet_2_18mm.dxf` with everything in place. The plan is made for a router with a travel of 850 x 1020 mm and workpieces up to 880 x 1000 x 70, and leaves at least 100 mm of the travel unused. 20 mm of edge stay free for clamping, and the parts are at least 10 mm apart, so a cutter of up to 8 mm fits. The script checks all of this. Leave tabs at the long strips and the small gussets.
+
+The **base plate** is to be bought cut to 850 x 890. Routing its outline would take more than the 850 mm of travel. Only its holes are routed, which lie within 630 x 720 mm. Put the 890 along the y axis of the router, and do all holes in one clamping: their positions to each other matter, the edge does not.
 
 The strips are drawn from above. Their counterbores are on the underside: mill the strips with the underside up and take each drawing for the other strip, since they are mirror images. The groove of the jaw is on the upper side as it lies.
 
@@ -273,7 +275,7 @@ Checked by assertions, on every run:
 - travel at least 20 mm longer than a piece of 600 mm
 - supports below the lowest wire, upper guides above the highest, arms outside its reach
 - feet clear of the strips in both positions of the rails
-- parts on the cutting plan at least 10 mm apart
+- parts on the cutting plan at least 10 mm apart, and the router with travel to spare
 - an insert within reach of the slots for every gap of the jaw, in steps of 1 mm
 - the jaw closes far enough for a board of 18 mm
 - felt pads clear of inserts and dowels
@@ -310,7 +312,6 @@ Not checked at all: stiffness, clamping force, the DXF files in CAM software, th
 ## 14. Open points
 
 - **Real thickness of the plywood.** 18 mm is often 17.5 or less. It shifts the reference face, the flush faces of ledge and guide, and the gusset height. Change `SUPPORT_T` if it is off by more than about 0.3 mm. `STRIP` in `cutting_area.py` and the 18 mm of ledge and guide are to be looked at then, too.
-- **Router.** The plate needs 850 x 890 mm of travel, or two set-ups with dowels as a reference.
 - **End plates of the rail.** Check the printed ones against two 20x40 side by side before drilling.
 - **Cables.** With the control case at the left, those of the right side run round the back of the plate. 1.5 m is probably too short.
 - **Thin boards** are free between z 130 and 445. Whether 18 to 20 mm stay still while they are cut has to be tried. Cutting slowly, or several boards taped together, would help.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Cutting plan: lays all parts of 18 mm on one sheet. Writes one DXF for the router, and SVG drawings of the sheet and of the parts.
+"""Cutting plan: lays all parts of 18 mm on two sheets. Writes a DXF per sheet for the router, and SVG drawings of sheets and parts.
 
-Millimetres, origin at the front left corner of the sheet. Standard library only."""
+Millimetres, origin at the front left corner of a sheet. Standard library only."""
 import math
 import sys
 from pathlib import Path
@@ -11,8 +11,11 @@ sys.path.insert(0, str(HERE.parent / "base_plate"))
 
 import base_plate as B
 
-# sheet, its free edge for clamping, and the least space between parts: room for a cutter of up to 8 mm
-SHEET, MARGIN, GAP = (1250, 1250), 20, 10
+# sheets, their free edge for clamping, and the least space between parts: room for a cutter of up to 8 mm
+SHEET, MARGIN, GAP, CUTTER = (750, 900), 20, 10, 8
+
+# router: travel in x and y, and how much of it to leave unused
+TRAVEL, RESERVE = (850, 1020), 100
 
 # colour and name in the drawings
 STYLE = {
@@ -33,8 +36,8 @@ STYLE = {
 
 # place of the name on the sheet, as a fraction of the part's box
 LABEL = {"strip_left": (0.5, 0.35), "strip_right": (0.5, 0.35), "support_foot_fixed": (0.4, 0.615), "support_foot_jaw": (0.5, 0.72),
-         "support_board_fixed": (0.5, 0.14), "support_board_jaw": (0.5, 0.11), "upper_guide": (0.5, 0.14),
-         "gusset_arm": (0.68, 0.3), "gusset_middle": (0.57, 0.2)}
+         "support_board_fixed": (0.86, 0.5), "support_board_jaw": (0.11, 0.5), "upper_guide": (0.86, 0.5),
+         "gusset_arm": (0.7, 0.68), "gusset_middle": (0.8, 0.57)}
 
 
 def placed(name, x, y, turn=0):
@@ -57,32 +60,40 @@ def placed(name, x, y, turn=0):
                   [(x0 + dx, x1 + dx, sy + dy, r) for x0, x1, sy, r in slots], [move(c) for c in groove])
 
 
+def upright(parts, width):
+    """Turn a group of lying parts (name, x, y, turn) by a quarter to the left, and move it to the sheet's margin."""
+    out = []
+    for name, x, y, turn in parts:
+        x0, y0, x1, y1 = box(placed(name, x, y, turn)[1][0])
+        out.append(placed(name, MARGIN + width - y1, MARGIN + x0, turn + 1))
+    return out
+
+
+def side_by_side(names, x):
+    """Long parts next to each other, from x to the right."""
+    out = []
+    for name in names:
+        x0, y0, x1, y1 = box(B.PARTS[name][0])
+        out.append(placed(name, x, MARGIN, int(x1 - x0 > y1 - y0)))
+        x += min(x1 - x0, y1 - y0) + GAP
+    return out
+
+
 def layout():
-    """Boards and guides in pairs, one turned into the other; gussets inside the boards; long strips at the right."""
-    x, y = MARGIN, MARGIN
+    """Two sheets. Boards and guides lie in pairs, one turned into the other, and the gussets inside the boards."""
     nest = B.ARM_D + GAP
-    parts = [placed("support_board_fixed", x, y), placed("support_board_jaw", x + nest, y + B.SUPPORT_H + GAP, 2)]
+    inner = B.SUPPORT_H + GAP
+    boards = [("support_board_fixed", 0, 0, 0), ("support_board_jaw", nest, inner, 2)]
 
     # gussets lying in the space between the two boards
-    gx, gy, row = x + 2 * nest, y + B.SUPPORT_H + GAP, B.GUSSET_W + GAP
     for name, count, rows in (("gusset_arm", 2, (0, 1)), ("gusset_middle", 4, (2,))):
         length = max(c[1] for c in B.PARTS[name][0]) + GAP
-        parts += [placed(name, gx + i * length, gy + r * row, 1) for r in rows for i in range(count)]
+        boards += [(name, 2 * nest + i * length, inner + row * (B.GUSSET_W + GAP), 1) for row in rows for i in range(count)]
 
-    # guides, battens and ledge behind the boards
-    y += B.SUPPORT_H + B.ARM_H + 2 * GAP
-    parts += [placed("upper_guide", x, y, 2), placed("upper_guide", x + nest, y + B.GUIDE_RAIL + GAP)]
-    y += B.GUIDE_RAIL + B.GUIDE_Z[1] - B.GUIDE_Z[0] + 2 * GAP
-    for name in ("batten", "batten", "ledge"):
-        parts.append(placed(name, x, y))
-        y += B.GUIDE_RAIL + GAP
-
-    # strips and feet side by side
-    x += nest + B.SUPPORT_D + GAP
-    for name in ("strip_left", "strip_right", "support_foot_fixed", "support_foot_jaw"):
-        parts.append(placed(name, x, MARGIN))
-        x += B.PARTS[name][0][2][0] + GAP
-    return parts
+    guides = [("upper_guide", 0, 0, 2), ("upper_guide", nest, B.GUIDE_RAIL + GAP, 0)]
+    boards_w, guides_w = inner + B.ARM_H, B.GUIDE_RAIL + GAP + B.GUIDE_Z[1] - B.GUIDE_Z[0]
+    return [upright(boards, boards_w) + side_by_side(("support_foot_fixed", "support_foot_jaw"), MARGIN + boards_w + GAP),
+            upright(guides, guides_w) + side_by_side(("strip_left", "strip_right", "batten", "batten", "ledge"), MARGIN + guides_w + GAP)]
 
 
 def edges(polygon):
@@ -113,13 +124,15 @@ def space(a, b):
     return min(distance(p, e) for p, q in ((a, b), (b, a)) for p in p for e in edges(q))
 
 
-def check(parts):
+def check(number, parts):
     outlines = [part[0] for _, part in parts]
     least = min(space(a, b) for i, a in enumerate(outlines) for b in outlines[:i])
-    xs, ys = zip(*(c for o in outlines for c in o))
-    print(f"{len(parts)} parts of 18 mm on {max(xs) + MARGIN:g} x {max(ys) + MARGIN:g} mm, at least {least:.1f} mm apart")
+    x0, y0, x1, y1 = box([c for o in outlines for c in o])
+    travel = (x1 - x0 + CUTTER, y1 - y0 + CUTTER)
+    print(f"sheet {number}: {len(parts)} parts, at least {least:.1f} mm apart, the cutter travels {travel[0]:g} x {travel[1]:g} mm")
     assert least >= GAP - 1e-6
-    assert min(xs + ys) >= MARGIN and max(xs) <= SHEET[0] - MARGIN and max(ys) <= SHEET[1] - MARGIN
+    assert min(x0, y0) >= MARGIN and x1 <= SHEET[0] - MARGIN and y1 <= SHEET[1] - MARGIN
+    assert all(t <= limit - RESERVE for t, limit in zip(travel, TRAVEL))
 
 
 def box(points):
@@ -167,20 +180,25 @@ class Drawing:
         (HERE / name).write_text("".join(self.out) + "</svg>\n")
 
 
-def draw_sheet(parts):
-    d = Drawing(-70, -60, SHEET[0] + 100, SHEET[1] + 130)
-    d.polygon(B.rectangle(*SHEET), "#faf5ea")
-    for name, part in parts:
-        d.part(name, part)
+def draw_sheets(sheets):
+    step = SHEET[0] + 110
+    d = Drawing(-70, -60, step * len(sheets), SHEET[1] + 130)
+    for i, parts in enumerate(sheets):
+        ox = i * step
+        d.polygon([(ox + x, y) for x, y in B.rectangle(*SHEET)], "#faf5ea")
+        d.out.append(f'<g transform="translate({ox})">')
+        for name, part in parts:
+            d.part(name, part)
 
-        # name on solid wood, clear of holes
-        x0, y0, x1, y1 = box(part[0])
-        fx, fy = LABEL.get(name, (0.5, 0.5))
-        at = lambda fy: (x0 + fx * (x1 - x0), y0 + fy * (y1 - y0))
-        turn = -90 if y1 - y0 > x1 - x0 else 0
-        d.text(*at(fy if inside(at(fy), part[0]) else 1 - fy), STYLE[name][1], 13 if min(x1 - x0, y1 - y0) < 66 and name != "batten" else 20, turn)
-    d.sizes(0, 0, *SHEET)
-    d.text(SHEET[0] / 2, SHEET[1] + 40, "All parts of 18 mm on one sheet", 26, weight="bold")
+            # name on solid wood, clear of holes
+            x0, y0, x1, y1 = box(part[0])
+            fx, fy = LABEL.get(name, (0.5, 0.5))
+            at = lambda fx: (x0 + fx * (x1 - x0), y0 + fy * (y1 - y0))
+            size = 13 if min(x1 - x0, y1 - y0) < 66 and name != "batten" else 20
+            d.text(*at(fx if inside(at(fx), part[0]) else 1 - fx), STYLE[name][1], size, -90)
+        d.out.append("</g>")
+        d.sizes(ox, 0, ox + SHEET[0], SHEET[1])
+        d.text(ox + SHEET[0] / 2, SHEET[1] + 40, f"Sheet {i + 1}, 18 mm", 26, weight="bold")
     d.save("cutting_plan.svg")
 
 
@@ -208,8 +226,9 @@ def draw_parts(parts):
 
 
 if __name__ == "__main__":
-    parts = layout()
-    check(parts)
-    B.write_dxf(HERE / "cutting_plan_18mm.dxf", [e for _, part in parts for e in B.entities(*part)])
-    draw_sheet(parts)
-    draw_parts(parts)
+    sheets = layout()
+    for number, parts in enumerate(sheets, 1):
+        check(number, parts)
+        B.write_dxf(HERE / f"sheet_{number}_18mm.dxf", [e for _, part in parts for e in B.entities(*part)])
+    draw_sheets(sheets)
+    draw_parts([part for parts in sheets for part in parts])

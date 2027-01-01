@@ -68,3 +68,9 @@ This project stands on the work of others. Thank you!
 - **The [Fouga Magister build thread](https://www.rc-network.de/threads/fouga-magister-2m-schaumwaffel-f%C3%BCr-90er.11828456/) on rc-network.de** (German) shows a whole jet made of hot-wire-cut foam, and gave the push to build a cutter.
 
 The movable base plate and its drawings were made with the help of [Claude](https://claude.com/claude-code).
+
+## License
+
+Text, drawings, DXF files and the script in this repository are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): use, change and share them for non-commercial purposes, and name the source, "Stefan Schimanski, https://github.com/sttts/hotwire-foam-cutter". Selling them is not allowed.
+
+The license covers only the files in this repository, not Michael Rechtin's design or any other linked work.

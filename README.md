@@ -37,7 +37,7 @@ These numbers are worked out from the original STL files and usual sizes of coup
 
 Two narrow plywood supports carry the foam. Each has a foot that dowel pins hold in the grid of the base plate, so they can be set to any width and work in both positions of the rails.
 
-**Blocks for wings** lie across both supports, against the arms at the back. Double-sided tape keeps them in place.
+**Blocks for wings** lie across both supports, between the arms. Double-sided tape keeps them in place.
 
 **Standing boards** for fuselage slices go between the supports:
 
@@ -46,11 +46,27 @@ Two narrow plywood supports carry the foam. Each has a foot that dowel pins hold
 1. Set the supports to a gap a little wider than the board. With the feet two grid holes (200 mm) apart, the two rows of holes give gaps of 54, 79 and 104 mm.
 2. Stand the board on the ledges, against one support.
 3. At the bottom, three pairs of wedges press a wooden bar against the board over its whole length. All of it ends at 130 mm, below the lowest wire.
-4. At the back, put a piece of packing beside the board and a screw clamp over both arms. That keeps the board upright. The arms start 9 mm behind the reach of the wire, so the metal clamp is out of its way.
+4. At the back, put a piece of packing beside the board and a screw clamp over both arms. That keeps the board upright. The arms stand just outside the reach of the wire (7 mm in front, 9 mm behind), so the metal clamp is out of its way.
 
 About 2 cm are lost at the bottom and 4 cm at the back. Cut the front slice first, so that the rest stays clamped.
 
 ![Standing board in the short position](render/standing_board.png)
+
+**Thin boards, down to 20 mm,** would flutter with one free end. They are cut 685 mm long and clamped at the front arms too:
+
+![Thin board clamped at both ends](render/thin_board.png)
+
+The wire then comes in from above, over the top edge, because the front edge is closed. Several thin boards can also be taped together and cut as one stack.
+
+| Board | Gap (rows of holes used) | Bar |
+|---|---|---|
+| 20 mm | 54 mm (outer, outer) | 18 mm |
+| 30 mm | 54 mm (outer, outer) | 8 mm |
+| 50 mm | 79 mm (one of each) | 12 mm |
+| 60 mm | 79 mm (one of each) | none |
+| 80 mm | 104 mm (inner, inner) | 8 mm |
+
+The pairs of wedges fill the last 16 to 19 mm. "Inner" is the row next to the board of the support.
 
 ## Base plate
 
@@ -82,7 +98,7 @@ blender --background --factory-startup --python render/render.py
 
 The first two need only Python's standard library. They stop if two holes come too close to each other or to an edge, or if a support gets in the way of the wire.
 
-Each support also needs a ledge, a batten 25 x 18 x 605 mm, screwed to the inside of the board with its top at 115 mm. The foot is screwed to the outside. Keep screws below the lowest wire.
+Each support also needs a ledge, a batten 25 x 18 x 605 mm (between the arms), screwed to the inside of the board with its top at 115 mm. The foot is screwed to the outside. Keep screws below the lowest wire.
 
 ### Hardware for the plate
 
@@ -91,7 +107,7 @@ Each support also needs a ledge, a batten 25 x 18 x 605 mm, screwed to the insid
 | Tee nuts M8 | 12 |
 | Screws M8x40 with washers | 8 |
 | Dowel pins 8 mm | 4 for the strips, 6 for the supports, plus some as stops |
-| Screw clamp, opening 150 mm or more | 1 |
+| Screw clamp, opening 150 mm or more | 2 |
 | Cap screws M4x20 with washers, T-nuts M4 for slot 6 | 12 each |
 | Countersunk screws M8 with T-nuts for slot 10 | 6 |
 | Profile 40x40, slot 10, 850 mm | 2 |

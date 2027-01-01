@@ -31,6 +31,7 @@ WIRE_Y = tuple(y - WIRE_OFFSET for y in TOWER_Y)
 
 # supports as (x of the grid hole, row of the foot, direction of the foot): for a standing board, and for a block
 STANDING = ((170, 0, -1), (370, 1, 1))
+THIN = ((170, 1, -1), (370, 1, 1))
 LYING = ((270, 0, -1), (570, 0, 1))
 
 # standing board: thickness, and the bar that the wedges press against it
@@ -47,7 +48,7 @@ def support(hole, row, out):
 def check():
     print(f"wire: {WIRE_Y[1] - WIRE_Y[0]} mm front to back (y {WIRE_Y[0]} to {WIRE_Y[1]}), {WIRE_Z[1] - WIRE_Z[0]} mm high (z {WIRE_Z[0]} to {WIRE_Z[1]})")
     assert SUPPORT_H < WIRE_Z[0]
-    assert SUPPORT_Y <= WIRE_Y[0] and SUPPORT_Y + SUPPORT_D - ARM_D > WIRE_Y[1]
+    assert SUPPORT_Y + ARM_D < WIRE_Y[0] and SUPPORT_Y + SUPPORT_D - ARM_D > WIRE_Y[1]
     for spacing, supports in zip(SPACING, (LYING, STANDING)):
         # feet between the strips, foam between the towers
         assert support(*supports[0])[2] >= LEFT - RAIL / 2 + SW and support(*supports[1])[2] <= LEFT + spacing + RAIL / 2 - SW
@@ -86,9 +87,10 @@ def draw():
     rect(0, 0, -21, D, 21, "#f3dfbd")
     rect(0, SY, 0, SD, STRIP, "#e3b878")
     rect(0, RAIL_Y, STRIP, RAIL_LENGTH, RAIL, "#9fd6c9")
-    rect(0, SUPPORT_Y, LEDGE_Z, SUPPORT_D, 300, FOAM)
+    rect(0, SUPPORT_Y + ARM_D, LEDGE_Z, SUPPORT_D - ARM_D, 300, FOAM)
     rect(0, SUPPORT_Y, 0, SUPPORT_D, SUPPORT_H, "#f0cf98", 'fill-opacity="0.85"')
-    rect(0, SUPPORT_Y + SUPPORT_D - ARM_D, SUPPORT_H, ARM_D, ARM_H - SUPPORT_H, "#f0cf98", 'fill-opacity="0.85"')
+    for y in (SUPPORT_Y, SUPPORT_Y + SUPPORT_D - ARM_D):
+        rect(0, y, SUPPORT_H, ARM_D, ARM_H - SUPPORT_H, "#f0cf98", 'fill-opacity="0.85"')
     rect(0, WIRE_Y[0], WIRE_Z[0], WIRE_Y[1] - WIRE_Y[0], WIRE_Z[1] - WIRE_Z[0], "#d85a30", 'fill-opacity="0.13"')
     for y, dash in zip(TOWER_Y, ("", "8 5")):
         look = f'fill-opacity="{0.55 if not dash else 0}" stroke-dasharray="{dash}"'

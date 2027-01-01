@@ -219,13 +219,12 @@ def airfoil():
 
 
 def foam_support(hole, row, out):
-    """Board with its arm, foot outside, ledge inside, dowels."""
+    """Board with its arms, foot outside, ledge inside, dowels."""
     inner, outer, end = C.support(hole, row, out)
     y0, y1 = B.SUPPORT_Y, B.SUPPORT_Y + B.SUPPORT_D
-    back = y1 - B.ARM_D
-    prism([(y0, 0), (y1, 0), (y1, B.ARM_H), (back, B.ARM_H), (back, B.SUPPORT_H), (y0, B.SUPPORT_H)], inner, outer, lambda u, v, w: (w, u, v), "plywood")
+    prism(B.support_outline(), inner, outer, lambda u, v, w: (w, y0 + u, v), "plywood")
     box(*sorted((outer, end)), y0, y1, 0, 18, "strip")
-    box(*sorted((inner, inner - out * B.LEDGE_W)), y0, back, B.LEDGE_Z - 18, B.LEDGE_Z, "strip")
+    box(*sorted((inner, inner - out * B.LEDGE_W)), y0 + B.ARM_D, y1 - B.ARM_D, B.LEDGE_Z - 18, B.LEDGE_Z, "strip")
     for _, x, y in B.foot:
         rod((outer + out * x, y0 + y, 18), (outer + out * x, y0 + y, 25 if x == B.FOOT_ROWS[row] else 18.4), 8, "steel" if x == B.FOOT_ROWS[row] else "black")
 
@@ -278,12 +277,13 @@ def wing_block():
     outline(airfoil(), 124.5, 725.5, lambda u, v, end: (310 + 60 * end + u * (330 - 90 * end), top + 45 + v * (330 - 90 * end)))
 
 
-def standing_board():
-    """Board between the supports: wedges press a bar against its foot, a clamp over the arms holds its top."""
-    left, right = (C.support(*place)[0] for place in C.STANDING)
-    x1, bar = left + C.BOARD_T, left + C.BOARD_T + C.BAR_T
-    y0, arm = B.SUPPORT_Y, B.SUPPORT_Y + B.SUPPORT_D - B.ARM_D
-    box(left, x1, y0, arm + B.ARM_D, B.LEDGE_Z, B.LEDGE_Z + 300, "foam")
+def standing_board(places=C.STANDING, thick=C.BOARD_T, bar_t=C.BAR_T, both_ends=False):
+    """Board between the supports: wedges press a bar against its foot, a clamp over the arms holds its top, at both
+    ends for thin boards."""
+    left, right = (C.support(*place)[0] for place in places)
+    x1, bar = left + thick, left + thick + bar_t
+    y0, arm = B.SUPPORT_Y + B.ARM_D, B.SUPPORT_Y + B.SUPPORT_D - B.ARM_D
+    box(left, x1, B.SUPPORT_Y if both_ends else y0, arm + B.ARM_D, B.LEDGE_Z, B.LEDGE_Z + 300, "foam")
     box(x1, bar, y0, arm, B.LEDGE_Z, B.SUPPORT_H, "strip")
 
     # pairs of wedges between bar and support: one stays, the other is driven in along it
@@ -292,15 +292,16 @@ def standing_board():
             prism(shape, B.LEDGE_Z, B.SUPPORT_H, lambda u, v, w: (u, v, w), colour)
 
     # packing and screw clamp at the arms
-    box(x1, right, arm, arm + B.ARM_D, B.ARM_H - 60, B.ARM_H, "strip")
-    y, z, outer = arm + B.ARM_D / 2, B.ARM_H - 30, (left - B.SUPPORT_T, right + B.SUPPORT_T)
-    box(outer[0] - 30, outer[1] + 45, y - 5, y + 5, z + 65, z + 85, "steel")
-    box(outer[0] - 30, outer[0] - 8, y - 6, y + 6, z - 10, z + 65, "black")
-    box(outer[1] + 20, outer[1] + 36, y - 6, y + 6, z - 12, z + 90, "black")
-    rod((outer[0] - 8, y, z), (outer[0], y, z), 20, "black")
-    rod((outer[1], y, z), (outer[1] + 6, y, z), 20, "black")
-    rod((outer[1] + 6, y, z), (outer[1] + 70, y, z), 9, "steel")
-    rod((outer[1] + 70, y, z), (outer[1] + 150, y, z), 26, "nut")
+    for y in (B.SUPPORT_Y + B.ARM_D / 2, arm + B.ARM_D / 2)[0 if both_ends else 1:]:
+        box(x1, right, y - B.ARM_D / 2, y + B.ARM_D / 2, B.ARM_H - 60, B.ARM_H, "strip")
+        z, outer = B.ARM_H - 30, (left - B.SUPPORT_T, right + B.SUPPORT_T)
+        box(outer[0] - 30, outer[1] + 45, y - 5, y + 5, z + 65, z + 85, "steel")
+        box(outer[0] - 30, outer[0] - 8, y - 6, y + 6, z - 10, z + 65, "black")
+        box(outer[1] + 20, outer[1] + 36, y - 6, y + 6, z - 12, z + 90, "black")
+        rod((outer[0] - 8, y, z), (outer[0], y, z), 20, "black")
+        rod((outer[1], y, z), (outer[1] + 6, y, z), 20, "black")
+        rod((outer[1] + 6, y, z), (outer[1] + 70, y, z), 9, "steel")
+        rod((outer[1] + 70, y, z), (outer[1] + 150, y, z), 26, "nut")
 
     for centre in (220, 500):
         shape = [(math.copysign(abs(math.cos(t)) ** 0.7, math.cos(t)), math.copysign(abs(math.sin(t)) ** 0.8, math.sin(t))) for t in (i * math.pi / 40 for i in range(80))]
@@ -311,6 +312,7 @@ LONG, SHORT = (B.SPACING[0], (470, 485), (205, 190), C.LYING, wing_block), (B.SP
 SCENES = {
     "wing_block": (*LONG, (370, 400, 150), (1250, -1560, 1180)),
     "standing_board": (*SHORT, (270, 390, 180), (1180, -1380, 1080)),
+    "thin_board": (B.SPACING[1], (190, 190), (300, 300), C.THIN, lambda: standing_board(C.THIN, 20, 18, True), (300, 400, 220), (1150, 1300, 860)),
     "clamping": (*SHORT, (300, 470, 210), (1130, 1230, 830)),
     "tower": (*SHORT, (535, 195, 275), (1230, -560, 700)),
     "wire_guide": (*SHORT, (548, 165, 303), (745, -85, 405)),

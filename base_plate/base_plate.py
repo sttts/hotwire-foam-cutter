@@ -26,9 +26,9 @@ BEAM_Y, BEAM_X = (200, 600), (220, 395, 620)
 GRID_X, GRID_Y = range(170, 671, 100), range(100, 751, 50)
 
 # foam supports: two boards on edge along y, each with a foot outside that dowels hold in the grid. A block lies on both;
-# a board stands between them on the ledges inside. Each board ends in an arm at the back, behind the reach of the wire: a
-# stop for blocks, and the place to clamp a standing board at its top. The foot has two rows of holes, this far from the board's outer face
-SUPPORT_T, SUPPORT_H, SUPPORT_D, SUPPORT_Y = 18, 130, 645, 75
+# a board stands between them on the ledges inside. Each board has an arm at both ends, just outside the reach of the
+# wire: a stop for blocks, and the place to clamp a standing board at its top. The foot has two rows of holes, this far from the board's outer face
+SUPPORT_T, SUPPORT_H, SUPPORT_D, SUPPORT_Y = 18, 130, 685, 35
 ARM_D, ARM_H = 40, 400
 FOOT_W, FOOT_ROWS = 67, (30, 55)
 LEDGE_W, LEDGE_Z = 25, 115
@@ -54,6 +54,12 @@ right = [(kind, SW - x, y) for kind, x, y in left]
 
 
 foot = [("DOWEL", x, y - SUPPORT_Y) for x in FOOT_ROWS for y in (150, 400, 600)]
+
+
+def support_outline():
+    """Board of a support with its arms: along y and up."""
+    back = SUPPORT_D - ARM_D
+    return [(0, 0), (SUPPORT_D, 0), (SUPPORT_D, ARM_H), (back, ARM_H), (back, SUPPORT_H), (ARM_D, SUPPORT_H), (ARM_D, ARM_H), (0, ARM_H)]
 
 
 def radius(hole):
@@ -154,7 +160,5 @@ if __name__ == "__main__":
         check(name, w, d, holes)
         write_dxf(name + ".dxf", rectangle(w, d), holes)
 
-    # board of a support with its arm: along y and up
-    inner = SUPPORT_D - ARM_D
-    write_dxf("support_board.dxf", [(0, 0), (SUPPORT_D, 0), (SUPPORT_D, ARM_H), (inner, ARM_H), (inner, SUPPORT_H), (0, SUPPORT_H)])
+    write_dxf("support_board.dxf", support_outline())
     draw()

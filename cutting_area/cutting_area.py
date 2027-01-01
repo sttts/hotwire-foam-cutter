@@ -8,7 +8,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "base_plate"))
-from base_plate import (ARM_D, ARM_H, D, FOOT_ROWS, FOOT_W, LEDGE_W, LEDGE_Z, LEFT, RAIL, RAIL_LENGTH, RAIL_Y, SD, SPACING, SUPPORT_D,
+from base_plate import (ARM_D, ARM_H, D, FOOT_ROWS, FOOT_W, GUIDE_RAIL, GUIDE_Z, LEDGE_W, LEDGE_Z, LEFT, RAIL, RAIL_LENGTH, RAIL_Y, SD, SPACING, SUPPORT_D,
                         SUPPORT_H, SUPPORT_T, SUPPORT_Y, SW, SY, W)
 
 # heights: strip, rail, plate of the horizontal carriage, tower (one V-Slot 20x40), its top mount
@@ -32,6 +32,7 @@ WIRE_Y = tuple(y - WIRE_OFFSET for y in TOWER_Y)
 # supports as (x of the grid hole, row of the foot, direction of the foot): for a standing board, and for a block
 STANDING = ((170, 0, -1), (370, 1, 1))
 THIN = ((170, 1, -1), (370, 1, 1))
+DEEP = ((170, 0, -1), (370, 0, 1))
 LYING = ((270, 0, -1), (570, 0, 1))
 
 # standing board: thickness, and the bar that the wedges press against it
@@ -53,6 +54,9 @@ def check():
         # feet between the strips, foam between the towers
         assert support(*supports[0])[2] >= LEFT - RAIL / 2 + SW and support(*supports[1])[2] <= LEFT + spacing + RAIL / 2 - SW
         print(f"rails {spacing} apart: foam up to {spacing + 2 * 9 - 8} mm along the wire")
+    left, right = (support(*place)[0] for place in DEEP)
+    assert GUIDE_Z[1] - GUIDE_RAIL > WIRE_Z[1]
+    print(f"whole boards: up to {right - left - 2 * LEDGE_W} mm thick between the ledges, {right - left - 2 * SUPPORT_T} mm between the guides, pieces up to {WIRE_Z[1]} mm")
     gaps = sorted({support(370, b, 1)[0] - support(170, a, -1)[0] for a in (0, 1) for b in (0, 1)})
     print("supports 200 apart hold boards in gaps of", gaps, "mm")
 

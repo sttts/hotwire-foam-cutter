@@ -68,6 +68,23 @@ The wire then comes in from above, over the top edge, because the front edge is 
 
 The pairs of wedges fill the last 16 to 19 mm. "Inner" is the row next to the board of the support.
 
+### Cutting a whole board into pieces
+
+XPS boards come about 1250 x 600 mm. They fit in standing up, right down to the base plate, and the wire cuts off pieces of 600 x 400 mm:
+
+![Whole board being cut into pieces](render/whole_board.png)
+
+1. Set both supports to the inner row of holes, 200 mm apart (gap 104 mm). Boards up to 50 mm then pass between the ledges and stand on the plate itself.
+2. Bolt an upper guide to the inside of the arms of each support, with two M8 bolts per arm. Its rail runs above the highest wire, so the upper part of the board stays held while the wire passes below it.
+3. Put the front edge at 85 mm, just behind the front end of the wire's travel. Fill the play at the ledges with packing, and drive wedges in from above between guide and board.
+4. Cut at the height of the piece, 430 mm at most. Lower the rest of the board and cut again.
+
+The wire travels 589 mm, so about 14 mm of a 600 mm wide board stay uncut at the back. Cut them with a knife. Until then they keep the two parts together.
+
+For thicker boards set the supports 300 mm apart, with the rails in the long position.
+
+The pieces then fit the same setup for cutting slices: stood on the ledges, a piece 400 mm high reaches up to 515 mm and into the upper guides. Held at the bottom and the top it needs no screw clamps, even if it is thin, and the wire can come in from the front. Use the 79 mm gap for this, which leaves 43 mm between the guides, and fill the rest with packing and wedges. Boards of 50 mm need the 104 mm gap.
+
 ## Base plate
 
 ![Base plate](base_plate/base_plate.svg)
@@ -84,6 +101,7 @@ The short position keeps the wire short, and so more accurate, for fuselage slic
 | [base_plate.dxf](base_plate/base_plate.dxf) | plate, 850 x 800 mm, 21 mm plywood |
 | [strip_left.dxf](base_plate/strip_left.dxf), [strip_right.dxf](base_plate/strip_right.dxf) | rail strips, 100 x 750 mm, 18 mm plywood |
 | [support_board.dxf](base_plate/support_board.dxf), [support_foot.dxf](base_plate/support_foot.dxf) | foam support, 18 mm plywood, two of each |
+| [upper_guide.dxf](base_plate/upper_guide.dxf) | upper guide for whole boards, 18 mm plywood, two |
 | [base_plate.py](base_plate/base_plate.py) | all dimensions; writes the DXF files and the drawing |
 
 The DXF files are in millimetres, seen from above, with one layer per kind of hole. The counterbores of the M4 holes (10 mm wide, 4 mm deep) are on the **underside** of the strips. Drill a test hole for your tee nuts and dowels first.
@@ -106,6 +124,7 @@ Each support also needs a ledge, a batten 25 x 18 x 605 mm (between the arms), s
 |---|---|
 | Tee nuts M8 | 12 |
 | Screws M8x40 with washers | 8 |
+| Bolts M8x50 with washers and wing nuts, for the upper guides | 8 |
 | Dowel pins 8 mm | 4 for the strips, 6 for the supports, plus some as stops |
 | Screw clamp, opening 150 mm or more | 2 |
 | Cap screws M4x20 with washers, T-nuts M4 for slot 6 | 12 each |

@@ -33,6 +33,11 @@ ARM_D, ARM_H = 40, 400
 FOOT_W, FOOT_ROWS = 67, (30, 55)
 LEDGE_W, LEDGE_Z = 25, 115
 
+# upper guides for whole boards that stand on the plate itself: bolted to the inside of the arms, their rail runs above the
+# highest wire
+GUIDE_Z, GUIDE_RAIL = (290, 505), 60
+GUIDE_BOLTS = (310, 345)
+
 # layer: colour in the drawing, hole diameter, legend
 KINDS = {
     "TEE_NUT_M8": ("#d85a30", 10, "M8 clamping screws", "plate 10 mm, strip 9 mm"),
@@ -60,6 +65,13 @@ def support_outline():
     """Board of a support with its arms: along y and up."""
     back = SUPPORT_D - ARM_D
     return [(0, 0), (SUPPORT_D, 0), (SUPPORT_D, ARM_H), (back, ARM_H), (back, SUPPORT_H), (ARM_D, SUPPORT_H), (ARM_D, ARM_H), (0, ARM_H)]
+
+
+def guide_outline():
+    """Upper guide: a rail on two legs, along y and up."""
+    (z0, z1), back = GUIDE_Z, SUPPORT_D - ARM_D
+    rail = z1 - GUIDE_RAIL
+    return [(0, z0), (ARM_D, z0), (ARM_D, rail), (back, rail), (back, z0), (SUPPORT_D, z0), (SUPPORT_D, z1), (0, z1)]
 
 
 def radius(hole):
@@ -160,5 +172,7 @@ if __name__ == "__main__":
         check(name, w, d, holes)
         write_dxf(name + ".dxf", rectangle(w, d), holes)
 
-    write_dxf("support_board.dxf", support_outline())
+    bolts = [("M8_CLEARANCE", y, z) for y in (ARM_D / 2, SUPPORT_D - ARM_D / 2) for z in GUIDE_BOLTS]
+    write_dxf("support_board.dxf", support_outline(), bolts)
+    write_dxf("upper_guide.dxf", guide_outline(), bolts)
     draw()

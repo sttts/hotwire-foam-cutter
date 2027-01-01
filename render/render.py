@@ -308,8 +308,28 @@ def standing_board(places=C.STANDING, thick=C.BOARD_T, bar_t=C.BAR_T, both_ends=
         outline(shape, left - 0.5, x1 + 0.5, lambda u, v, end: (centre + u * (125 - 8 * end), 275 + v * (120 - 8 * end)))
 
 
+def whole_board():
+    """Full XPS board standing on the plate between ledges and upper guides; a piece of 600 x 400 is being cut off."""
+    left, right = (C.support(*place)[0] for place in C.DEEP)
+    mid, y0 = (left + right) / 2, C.WIRE_Y[0] + 3
+    x0, x1 = mid - 25, mid + 25
+    box(x0, x1, y0, y0 + 600, 0, 1250, "foam")
+    outline([(0, 400), (C.WIRE_Y[1] - y0, 400)], x0 - 0.5, x1 + 0.5, lambda u, v, end: (y0 + u, v))
+    for inner, face, out in ((left, x0, 1), (right, x1, -1)):
+        guide = inner + out * B.SUPPORT_T
+        prism(B.guide_outline(), inner, guide, lambda u, v, w: (w, B.SUPPORT_Y + u, v), "strip")
+        for y in (B.SUPPORT_Y + B.ARM_D / 2, B.SUPPORT_Y + B.SUPPORT_D - B.ARM_D / 2):
+            for z in B.GUIDE_BOLTS:
+                rod((inner - out * (B.SUPPORT_T + 7), y, z), (guide + out * 3, y, z), 13, "steel")
+
+        # wedges from above between guide and board
+        for y in (150, 375, 600):
+            prism([(guide, 440), (guide, 520), (face, 520), ((guide + face) / 2, 440)], y - 20, y + 20, lambda u, v, w: (u, w, v), "nut")
+
+
 LONG, SHORT = (B.SPACING[0], (470, 485), (205, 190), C.LYING, wing_block), (B.SPACING[1], (190, 190), (300, 300), C.STANDING, standing_board)
 SCENES = {
+    "whole_board": (B.SPACING[1], (385, 385), (400, 400), C.DEEP, whole_board, (330, 400, 560), (2250, -2350, 1750)),
     "wing_block": (*LONG, (370, 400, 150), (1250, -1560, 1180)),
     "standing_board": (*SHORT, (270, 390, 180), (1180, -1380, 1080)),
     "thin_board": (B.SPACING[1], (190, 190), (300, 300), C.THIN, lambda: standing_board(C.THIN, 20, 18, True), (300, 400, 220), (1150, 1300, 860)),

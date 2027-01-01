@@ -16,17 +16,21 @@ RAIL, RAIL_LENGTH, RAIL_Y = 40, 790, 50
 LEFT = 50
 SPACING = (750, 450)
 
-# hole rows along y, and the distance from the rail's centre to the strip's row of clamping screws and dowels
-M8_Y, PIN_Y, M4_Y = (80, 320, 560, 800), (150, 730), (130, 445, 760)
-TO_ROW = 55
+# hole rows along y, and the distance from the rail's centre to the strip's row of star knobs and dowels
+M8_Y, PIN_Y, M4_Y = (80, 800), (150, 730), (130, 445, 760)
+TO_ROW = 60
 
-# stiffening 40x40 profiles below the plate: their centres and screws
-BEAM_Y, BEAM_X = (200, 680), (220, 395, 620)
+# diameter of the star knobs that hold strips and supports
+KNOB_D = 38
+
+# rubber feet below the plate, which stands on a table: diameter, height, centres
+FOOT_D, FOOT_H = 30, 15
+FEET = [(x, y) for x in (40, 425, 810) for y in (40, 500, 850)]
 
 GRID_X, GRID_Y = range(170, 671, 100), range(100, 801, 50)
 
 # foam supports: two boards on edge along y, with an arm at each end just outside the reach of the wire. The left one is fixed
-# by dowels and two screws, this far from the board's outer face, and has a ledge inside; the right one is a jaw that slides on slots
+# by dowels and two knobs, this far from the board's outer face, and has a ledge inside; the right one is a jaw that slides on slots
 SUPPORT_T, SUPPORT_H, SUPPORT_D, SUPPORT_Y = 18, 130, 775, 35
 ARM_D, ARM_H = 40, 400
 FIXED_X, FOOT_W, FOOT_ROW, FOOT_Y = 170, 67, 30, (150, 400, 750)
@@ -49,12 +53,11 @@ GUIDE_BOLTS = (310, 345)
 
 # layer: colour in the drawing, hole diameter, legend
 KINDS = {
-    "TEE_NUT_M8": ("#d85a30", 10, "M8 clamping screws", "plate 10 mm, strip 9 mm"),
+    "TEE_NUT_M8": ("#d85a30", 10, "M8 knobs for the strips", "plate 10 mm, strip 9 mm"),
     "DOWEL": ("#185fa5", 8, "Dowel pins 8 mm", "2 per position"),
     "M4_CLEARANCE": ("#534ab7", 5, "M4 into the rail", "5 mm, counterbore 10 x 4 below"),
     "STOP_GRID": ("#777", 8, "Grid for dowels 8 mm", "100 x 50 mm"),
-    "BEAM_M8": ("#854f0b", 8.5, "M8 countersunk", "into the slot-10 profiles below"),
-    "TEE_NUT_SUPPORT": ("#2b8a5f", 10, "M8 for the supports", "plate 10 mm, tee nut below"),
+    "TEE_NUT_SUPPORT": ("#2b8a5f", 10, "M8 knobs for the supports", "plate 10 mm, tee nut below"),
     "M8_CLEARANCE": ("#d85a30", 9, None, None),
 }
 
@@ -62,7 +65,6 @@ KINDS = {
 rows = [LEFT + TO_ROW] + [LEFT + s - TO_ROW for s in SPACING]
 plate = [("TEE_NUT_M8", x, y) for x in rows for y in M8_Y] + [("DOWEL", x, y) for x in rows for y in PIN_Y]
 plate += [("STOP_GRID", x, y) for x in GRID_X for y in GRID_Y]
-plate += [("BEAM_M8", x, y) for y in BEAM_Y for x in BEAM_X]
 left = [("M4_CLEARANCE", x, y - SY) for x in (RAIL / 2 - 10, RAIL / 2 + 10) for y in M4_Y]
 left += [("M8_CLEARANCE", RAIL / 2 + TO_ROW, y - SY) for y in M8_Y] + [("DOWEL", RAIL / 2 + TO_ROW, y - SY) for y in PIN_Y]
 right = [(kind, SW - x, y) for kind, x, y in left]
@@ -150,10 +152,10 @@ def draw():
         rect(x, SY, SW, SD, "none" if dash else "#e3b878", dash)
         rect(centre - RAIL / 2, RAIL_Y, RAIL, RAIL_LENGTH, "none" if dash else "#9fd6c9", dash)
 
-    # plate with the profiles below it, then the strips with their rails: left, right, right in the short position
+    # plate with the feet below it, then the strips with their rails: left, right, right in the short position
     rect(0, 0, W, D, "#f3dfbd")
-    for y in BEAM_Y:
-        rect(0, y - 20, W, 40, dash="10 7")
+    for x, y in FEET:
+        s.append(f'<circle cx="{x}" cy="{up(y)}" r="{FOOT_D / 2:g}" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4"/>')
     strip_and_rail(LEFT - RAIL / 2, LEFT)
     for spacing, dash in zip(SPACING, ("", "12 7")):
         strip_and_rail(LEFT + spacing + RAIL / 2 - SW, LEFT + spacing, dash)
@@ -183,7 +185,7 @@ def draw():
         text(1200, 696 - i * 75, title, 18, "start", "bold")
         text(1200, 674 - i * 75, note, 16, "start")
     text(1168, 220, "dashed: short position", 16, "start")
-    text(1168, 196, "and profiles below the plate", 16, "start")
+    text(1168, 196, "and rubber feet below the plate", 16, "start")
 
     (HERE / "base_plate.svg").write_text(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 5 1540 1065" width="1540" height="1065" font-family="Helvetica,Arial,sans-serif">'
@@ -191,6 +193,9 @@ def draw():
 
 
 if __name__ == "__main__":
+    # feet clear of the tee nuts, whose flanges are about 22 mm wide, and of the dowels
+    assert min(math.dist(f, h[1:]) for f in FEET for h in plate) >= FOOT_D / 2 + 11
+
     for name, w, d, holes in (("base_plate", W, D, plate), ("strip_left", SW, SD, left), ("strip_right", SW, SD, right),
                               ("support_foot_fixed", FOOT_W, SUPPORT_D, foot)):
         check(name, w, d, holes)

@@ -20,6 +20,9 @@ COLOURS = {
 }
 MM = 0.001
 
+# top of the table
+FLOOR = -21 - B.FOOT_H
+
 
 def material(name):
     if name in bpy.data.materials:
@@ -98,11 +101,10 @@ def machine(rail_x, out, tower_y, wire_z):
     def part(a, b, *rest):
         box(*sorted((X(a), X(b))), *rest)
 
-    # strip with its clamping screws, rail of two profiles, end plates, screw and motor
+    # strip with its knobs, rail of two profiles, end plates, screw and motor
     part(B.RAIL / 2, B.RAIL / 2 - B.SW, B.SY, B.SY + B.SD, 0, C.STRIP, "strip")
     for y in B.M8_Y:
-        rod((X(-B.TO_ROW), y, C.STRIP), (X(-B.TO_ROW), y, C.STRIP + 2), 20, "steel")
-        rod((X(-B.TO_ROW), y, C.STRIP + 2), (X(-B.TO_ROW), y, C.STRIP + 8), 13, "black")
+        knob(X(-B.TO_ROW), y, C.STRIP)
     y0, y1, mid = B.RAIL_Y, B.RAIL_Y + B.RAIL_LENGTH, C.STRIP + 20
     for a in (-10, 10):
         prism(v_slot(20), y0, y1, lambda u, v, w: (rail_x + a + u, w, mid + v), "aluminium")
@@ -178,7 +180,7 @@ def machine(rail_x, out, tower_y, wire_z):
 
 def control(ends):
     """Case with the electronics and the power supply beside the plate, cables to the four motors and to the wire."""
-    floor, x1, y0 = -61, -110, 250
+    floor, x1, y0 = FLOOR, -110, 250
     box(x1 - 130, x1, y0, y0 + 210, floor, floor + 75, "print")
     rod((x1 - 65, y0 + 60, floor + 75), (x1 - 65, y0 + 60, floor + 76), 50, "black")
     rod((x1 - 65, y0 + 60, floor + 76), (x1 - 65, y0 + 60, floor + 77), 18, "steel")
@@ -222,7 +224,7 @@ def knob(x, y, z):
     """Star knob with its washer."""
     rod((x, y, z), (x, y, z + 2), 20, "steel")
     rod((x, y, z + 2), (x, y, z + 14), 16, "black")
-    rod((x, y, z + 14), (x, y, z + 26), 38, "black")
+    rod((x, y, z + 14), (x, y, z + 26), B.KNOB_D, "black")
 
 
 def plate_with_slots(x0, x1, y0, y1, slots, y_half):
@@ -246,14 +248,14 @@ def supports(gap, guides, deep):
         for y, top in B.GUSSETS:
             prism(B.gusset_outline(top), y - t / 2, y + t / 2, lambda u, v, w: (x + out * u, w, t + v), "plywood")
 
-    # fixed: foot with dowels and screws, ledge
+    # fixed: foot with dowels and knobs, ledge
     outer = C.FIXED - t
     box(outer - B.FOOT_W, outer, y0, y1, 0, 18, "strip")
     box(C.FIXED, C.FIXED + B.LEDGE_W, y0 + B.ARM_D, y1 - B.ARM_D, B.LEDGE_Z - 18, B.LEDGE_Z, "strip")
     for y in B.FOOT_Y:
         rod((outer - B.FOOT_ROW, y, 18), (outer - B.FOOT_ROW, y, 25), 8, "steel")
     for y in B.FIXED_SCREW_Y:
-        rod((outer - B.FIXED_SCREW, y, 18), (outer - B.FIXED_SCREW, y, 24), 13, "black")
+        knob(outer - B.FIXED_SCREW, y, 18)
 
     # jaw: slotted foot held by knobs
     plate_with_slots(jaw + t, jaw + t + B.JAW_W, y0, y1, B.JAW_Y, 4.5)
@@ -271,23 +273,47 @@ def supports(gap, guides, deep):
                 rod((min(arm, x) - 7, y, z), (max(arm, x) + t + 7, y, z), 13, "steel")
 
 
-def scene(name, spacing, towers, wire_z, clamping, foam, target, eye):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+def base():
+    """Base plate with its holes, on rubber feet."""
     box(0, B.W, 0, B.D, -21, 0, "plywood")
     for kind, x, y in B.plate:
-        if kind in ("STOP_GRID", "TEE_NUT_SUPPORT"):
-            rod((x, y, 0), (x, y, 0.4), B.KINDS[kind][1], "black")
-    for y in B.BEAM_Y:
-        box(0, B.W, y - 20, y + 20, -61, -21, "aluminium")
+        rod((x, y, 0), (x, y, 0.4), 2 * B.radius((kind, x, y)), "black")
+    for x, y in B.FEET:
+        rod((x, y, FLOOR), (x, y, -21), B.FOOT_D, "black")
+
+
+def assembled(spacing, towers, wire_z, clamping, foam):
+    base()
     supports(*clamping)
     foam()
     left, right = machine(B.LEFT, -1, towers[0], wire_z[0]), machine(B.LEFT + spacing, 1, towers[1], wire_z[1])
     rod(left[0], right[0], 1.8, "wire")
     control([*left[1:], *right[1:]])
 
+
+def moved(build, dx, dy, dz):
+    """Build something and shift all its objects."""
+    before = set(bpy.data.objects)
+    build()
+    for o in set(bpy.data.objects) - before:
+        o.location += Vector((dx, dy, dz)) * MM
+
+
+def taken_apart():
+    """The modules side by side: both sides of the machine, both supports with their guides, and the plate."""
+    base()
+    moved(lambda: machine(B.LEFT, -1, 430, 300), -330, 0, FLOOR)
+    moved(lambda: machine(B.LEFT + B.SPACING[0], 1, 430, 300), 330, 0, FLOOR)
+    moved(lambda: supports(340, True, False), 20, -1000, FLOOR)
+
+
+def scene(name, build, target, eye):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    build()
+
     # light, camera, white ground
     s = bpy.context.scene
-    bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, -0.061))
+    bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, FLOOR * MM))
     bpy.context.object.data.materials.append(material("ground"))
     s.world = bpy.data.worlds.new("world")
     s.world.use_nodes = True
@@ -334,16 +360,28 @@ def whole_board():
     outline([(y0, C.PIECE[1]), (y0 + C.PIECE[0], C.PIECE[1])], x0 - 0.5, x0 + C.BOARD_T + 0.5, lambda u, v, end: (u, v))
 
 
-LONG = B.SPACING[0], (470, 485), (205, 190), (C.LYING, False, False), wing_block
-SHORT = B.SPACING[1], (237, 237), (300, 300), (C.STANDING, True, False), lambda: piece(C.BOARD_T)
+def long():
+    assembled(B.SPACING[0], (470, 485), (205, 190), (C.LYING, False, False), wing_block)
+
+
+def short(thick=C.BOARD_T):
+    assembled(B.SPACING[1], (237, 237), (300, 300), (thick, True, False), lambda: piece(thick))
+
+
+def deep():
+    assembled(B.SPACING[1], (430, 430), (400, 400), (C.DEEP, True, True), whole_board)
+
+
+# picture: what to build, target and position of the camera
 SCENES = {
-    "wing_block": (*LONG, (370, 430, 150), (1300, -1640, 1240)),
-    "slices": (*SHORT, (290, 430, 210), (1330, -1500, 1180)),
-    "jaw": (*SHORT, (330, 420, 245), (1480, 1670, 1110)),
-    "thin_board": (B.SPACING[1], (237, 237), (300, 300), (20, True, False), lambda: piece(20), (330, 420, 245), (1480, 1670, 1110)),
-    "whole_board": (B.SPACING[1], (430, 430), (400, 400), (C.DEEP, True, True), whole_board, (330, 430, 560), (2250, -2350, 1750)),
-    "tower": (*SHORT, (500, 300, 270), (1420, -690, 830)),
-    "wire_guide": (*SHORT, (548, 212, 303), (745, -38, 405)),
+    "wing_block": (long, (370, 430, 150), (1300, -1640, 1240)),
+    "slices": (short, (290, 430, 210), (1330, -1500, 1180)),
+    "jaw": (short, (330, 420, 245), (1480, 1670, 1110)),
+    "thin_board": (lambda: short(20), (330, 420, 245), (1480, 1670, 1110)),
+    "whole_board": (deep, (330, 430, 560), (2250, -2350, 1750)),
+    "tower": (short, (500, 300, 270), (1420, -690, 830)),
+    "wire_guide": (short, (548, 212, 303), (745, -38, 405)),
+    "taken_apart": (taken_apart, (425, -80, 120), (1700, -2650, 2150)),
 }
 
 # all pictures, or those named after "--"

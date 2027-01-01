@@ -8,9 +8,9 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "base_plate"))
-from base_plate import (ARM_D, ARM_H, D, FIXED_SCREW_Y, FIXED_X, FOOT_ROW, FOOT_W, FOOT_Y, GROOVE, GROOVE_DEPTH, GUIDE_RAIL, GUIDE_Z, GUSSETS, GUSSET_W,
-                        JAW_W, JAW_X, JAW_Y, LEDGE_W, LEDGE_Z, LEFT, RAIL, RAIL_LENGTH, RAIL_Y, SD, SLOT, SPACING, SUPPORT_D,
-                        SUPPORT_H, SUPPORT_T, SUPPORT_Y, SW, SY, W, gusset_outline)
+from base_plate import (ARM_D, ARM_H, D, FIXED_SCREW_Y, FIXED_X, FOOT_ROW, FOOT_W, FOOT_Y, GROOVE, GROOVE_DEPTH, GUIDE_RAIL,
+                        GUIDE_Z, GUSSETS, GUSSET_W, JAW_W, JAW_X, JAW_Y, KNOB_D, LEDGE_W, LEDGE_Z, LEFT, RAIL, RAIL_LENGTH,
+                        RAIL_Y, SD, SLOT, SPACING, SUPPORT_D, SUPPORT_H, SUPPORT_T, SUPPORT_Y, SW, SY, TO_ROW, W, gusset_outline)
 
 # heights: strip, rail, plate of the horizontal carriage, tower (one V-Slot 20x40), its top mount
 STRIP = 18
@@ -21,6 +21,7 @@ TOP_MOUNT = TOWER[1] + 13
 
 # across, outwards from the rail's centre: tower, tower screw and motor; and the height of the nut block
 TOWER_X, SCREW_X, CARRIAGE_X, NUT_TOP = (16, 36), 59, 46, 105
+WHEELS_IN = 38
 
 # limits of the wire: lower wheels above the tower's foot, upper wheels below the top mount, carriage between the rail's ends
 WIRE_TO_WHEEL = 32
@@ -60,13 +61,17 @@ def check():
     assert closed + 2 <= THINNEST and low < LEDGE_Z - 18 and LEDGE_Z < high < SUPPORT_H - 10
     print(f"jaw closes to {closed} mm, for boards from {THINNEST} mm")
 
+    # knobs of the strips: beside the wheels of the carriage, which reach this far inwards from the rail's centre
+    assert TO_ROW - KNOB_D / 2 >= WHEELS_IN + 2
+
     # gussets: on the feet, clear of the wire, the guides, and the hands at the knobs and screws
     assert GUSSET_W <= min(FOOT_W, JAW_W)
+    knobs, dowels = JAW_Y + FIXED_SCREW_Y, FOOT_Y
     for y, top in GUSSETS:
         ends = y - SUPPORT_T / 2, y + SUPPORT_T / 2
         assert top < WIRE_Z[0] or top < GUIDE_Z[0] and (ends[1] < WIRE_Y[0] or ends[0] > WIRE_Y[1])
-        assert min(abs(y - k) for k in JAW_Y) - SUPPORT_T / 2 >= 19 + 15
-        assert min(abs(y - k) for k in FOOT_Y + FIXED_SCREW_Y) - SUPPORT_T / 2 >= 15
+        assert min(abs(y - k) for k in knobs) - SUPPORT_T / 2 >= KNOB_D / 2 + 15
+        assert min(abs(y - k) for k in dowels) - SUPPORT_T / 2 >= 15
     for spacing in SPACING:
         # feet between the strips, foam between the towers; the jaw's slots must reach a tee nut at every gap of a board
         strips = LEFT - RAIL / 2 + SW, LEFT + spacing + RAIL / 2 - SW

@@ -33,7 +33,8 @@ Requirements, in the builder's order of insistence:
 5. One support fixed by dowels, the other one adjustable without steps.
 6. Light supports instead of solid boxes, but stiff: the boards need gussets.
 7. The distance between the towers can be changed: short for slices, long for wings.
-8. Materials: plywood cut on a CNC router, 3D-printed parts, V-Slot that is available in Germany.
+8. It comes apart without tools, to be stored: bare plate, both sides of the machine, wooden parts, each on its own.
+9. Materials: plywood cut on a CNC router, 3D-printed parts, V-Slot that is available in Germany.
 
 Wing panels to be cut have straight pieces up to about 440 mm between changes of the airfoil, so 750 mm between the rails is enough. There is no need for a wider position.
 
@@ -69,7 +70,7 @@ blender --background --factory-startup --python-exit-code 1 --python render/rend
 - On macOS, Blender is at `/Applications/Blender.app/Contents/MacOS/Blender`.
 - A picture takes 5 to 15 s. Several Blender processes can run side by side, one per group of pictures.
 - Rendering again gives files that differ in their bytes even if the picture is the same. Do not commit those.
-- Pictures are defined in `SCENES` in `render.py`: rail distance, position of the two towers, height of the two wire ends, `(gap, upper guides on, left guide inside)`, foam, camera target, camera position.
+- Pictures are defined in `SCENES` in `render.py`: a function that builds the scene, camera target, camera position. `assembled()` takes the rail distance, the position of the two towers, the height of the two wire ends, `(gap, upper guides on, left guide inside)`, and the foam.
 - DXF: millimetres, one layer per kind of hole, outline included. Slots are lines and arcs on the layer `SLOT`.
 
 ## 4. Coordinate system
@@ -78,7 +79,7 @@ Millimetres. Origin at the front left corner of the base plate, on its **top** f
 
 - **x** across, along the wire, to the right
 - **y** from front (motor end of the rails) to back
-- **z** up. The plate is z = -21 to 0, the profiles below it -61 to -21
+- **z** up. The plate is z = -21 to 0, the rubber feet below it -36 to -21
 
 Strips and feet have their own origin at their front left corner in the DXF files. Support board and upper guide are drawn with y to the right and z up, the gussets with the distance from the board to the right and up from the foot.
 
@@ -104,7 +105,7 @@ Each side has two axes, all four motors are NEMA 17 with T8x8 lead screws.
 
 Lead screws: the two for the rails are used at their full **800 mm**. They run from the coupler at the front end of the rail to the 608 bearing 10 mm behind its back end, which is why the rail is 790 and not 800. A third one of 800 mm is cut in half for the towers.
 
-V-Slot matters: the wheels need V-shaped slots 20 mm apart. Ordinary 40x40 profiles with slot 8 or 10 do not work. They are only used as stiffeners below the plate.
+V-Slot matters: the wheels need V-shaped slots 20 mm apart. Ordinary 40x40 profiles with slot 8 or 10 do not work.
 
 Wire path: NiCr 0.4 mm, through a MIG tip (M6, for 0.6 mm wire), round a V-groove bearing V624ZZ (4 x 13 x 6), up to a spring reel (key reel with steel cable) on the top mount. A plain tension spring does not do: the distance between the wire ends changes by up to 30 cm.
 
@@ -130,20 +131,23 @@ Plywood 21 mm, 850 x 890. Rail centres are 750 (long) or 450 mm (short) apart. O
 
 | Holes in the plate | x | y | Diameter |
 |---|---|---|---|
-| M8 tee nuts for the strips | 105, 445, 745 | 80, 320, 560, 800 | 10 |
-| Dowels for the strips | 105, 445, 745 | 150, 730 | 8 |
+| M8 tee nuts for the strips | 110, 440, 740 | 80, 800 | 10 |
+| Dowels for the strips | 110, 440, 740 | 150, 730 | 8 |
 | Tee nuts for the jaw | 300 to 650 in steps of 50 | 130, 440, 750 | 10 |
 | Tee nuts for the fixed support | 150 | 275, 625 | 10 |
 | Dowel grid | 170 to 670 in steps of 100 | 100 to 800 in steps of 50 | 8 |
-| M8 countersunk into the profiles below | 220, 395, 620 | 200, 680 | 8.5 |
 
-Tee nuts go in from below. In the short position the strip covers the jaw's columns x 450 and 500.
+Tee nuts go in from below. Each strip is located by two dowels and held by two star knobs M8x40. Dowels alone do not do: wire and upper guides pull sideways high above the plate, by a rough estimate with 2 to 4 Nm, about as much as the own weight of a module holds against it.
+
+Glue the dowels into strips and foot, so that they stick out 21 mm below at most. Then the bare plate is flat on top.
+
+In the short position the strip covers the jaw's columns x 450 and 500.
 
 Strips: plywood 18 mm, 100 x 840, from y 25. Left strip x 30 to 130, its rail x 30 to 70. The rail is flush with the outer edge, so that the tower's motor can hang beside the strip. Each rail is held from below by six M4x20 with washers into T-nuts, three per profile, in counterbores 10 x 4 on the **underside**. The two profiles of a rail have no other joint to each other than strip and end plates.
 
 Why strips: the tower's motor leaves only 2 to 3 mm above a plate if the rail lies on it directly; the strip makes that about 20 mm. And the rail stays straight on its strip when the distance is changed.
 
-Two 40x40 profiles, slot 10, 850 mm long, run across below the plate at y 200 and 680.
+The plate stands on a table, on nine rubber feet, 30 mm wide and 15 high: x 40, 425, 810 and y 40, 500, 850. They are glued or screwed on without holes in the DXF. Something has to be there, because the tee nuts and the ends of screws stick out below. There are no stiffening profiles: the table carries the plate. If the plate rocks or is warped, put shims under single feet until both rails are level and parallel.
 
 ## 8. Supports, jaw, gussets, upper guides
 
@@ -153,7 +157,7 @@ All of plywood 18 mm.
 
 The height of 130 is the lowest wire minus 4 mm.
 
-**Fixed support**, left: board x 200 to 218, foot x 133 to 200. Its inner face, **x = 218, is the reference for the foam.** Dowels at x 170, y 150, 400, 750. Screws at x 150, y 275, 625: dowels alone would let it tip. Ledge 18 x 18 x 695 inside, between the arms, top at z 115.
+**Fixed support**, left: board x 200 to 218, foot x 133 to 200. Its inner face, **x = 218, is the reference for the foam.** Dowels at x 170, y 150, 400, 750. Star knobs at x 150, y 275, 625: dowels alone would let it tip. Ledge 18 x 18 x 695 inside, between the arms, top at z 115.
 
 **Jaw**, right: inner face at x = 218 + gap. Its foot is 77 wide with three slots 9 mm wide, slot centres from 11 to 66 mm from the board, at y 130, 440, 750. Each slot covers 55 mm, the tee nuts are 50 mm apart, so every gap up to 403 mm can be set (107 in the short position, where the strip is in the way). To find the column: x of the tee nut minus (236 + gap) must lie between 11 and 66. There is no ledge on the jaw.
 
@@ -168,7 +172,7 @@ The jaw has no guide that keeps it parallel. Set it against the foam, or measure
 | 48, 797 | 280 | in line with the arms, outside the reach of the wire, end 10 mm below the legs of the upper guides |
 | 330, 560 | 125 | below the lowest wire |
 
-They keep at least 15 mm from dowels and screws, and 15 mm from the edge of the star knobs (38 mm).
+They keep at least 15 mm from dowels and from the edge of the star knobs (38 mm).
 
 **Upper guides** (two alike): a rail of 60 mm, z 445 to 505, over the whole length, on two legs down to z 290. Each leg has two M8 bolts through the arm. The rail starts 10 mm above the highest wire. A batten 60 x 18 x 775 on the rail fills the space above the arms.
 
@@ -214,20 +218,18 @@ Profiles, screws and the like:
 |---|---|---|
 | V-Slot 20x40, 790 mm | 4 | rails |
 | V-Slot 20x40, 400 mm | 2 | towers |
-| Profile 40x40, slot 10, 850 mm | 2 | stiffeners |
+| Rubber foot, 30 wide, 15 high | 9 | base plate |
 | Lead screw T8x8, 800 mm | 3 | two in full length, one halved |
 | Nut T8x8 | 4 | |
 | Bearing 608 | 4 | free ends of the lead screws |
 | Bearing V624ZZ | 2 | wire |
 | MIG tip M6, 0.6 mm | 2 | wire |
 | Spring reel with steel cable | 2 | wire |
-| Tee nut M8 | 38 | 12 strips, 24 jaw, 2 fixed support |
-| Screw M8x40 with washer | 10 | 8 strips, 2 fixed support |
-| Star knob M8x40 with washer | 3 | jaw |
+| Tee nut M8 | 32 | 6 strips, 24 jaw, 2 fixed support |
+| Star knob M8x40 with washer, 38 mm wide at most | 9 | 4 strips, 2 fixed support, 3 jaw |
 | Bolt M8x50, two washers, wing nut | 8 | upper guides |
 | Dowel pin 8 mm | 7 | 4 strips, 3 fixed support |
 | Cap screw M4x20, washer, T-nut for slot 6 | 12 | rails |
-| Countersunk screw M8 with T-nut for slot 10 | 6 | stiffeners |
 | Countersunk wood screw 4x50 | about 45 | feet, gussets |
 
 For printed parts, wheels, couplers and motors see the original repository. Tee nuts of the jaw are only needed in the columns that are used: 3 per column.
@@ -236,7 +238,7 @@ For printed parts, wheels, couplers and motors see the original repository. Tee 
 
 1. Drill test holes for tee nuts and dowels in a scrap. Measure the real thickness of the plywood (section 14).
 2. Cut plate and strips. Counterbore the strips on the underside.
-3. Press the tee nuts into the plate from below, and screw on the 40x40 profiles.
+3. Press the tee nuts into the plate from below, and put on the rubber feet.
 4. Screw each rail to its strip, the two profiles pressed together and flush at both ends. Mount the strips.
 5. Build carriages and towers after Michael Rechtin's video.
 6. **Measure the reach of the wire:** lowest and highest point, front and back end. Put the numbers into `cutting_area.py`, run both scripts.
@@ -244,6 +246,15 @@ For printed parts, wheels, couplers and motors see the original repository. Tee 
 8. Glue and screw foot and board of each support, then the gussets, with the board square to the foot. Screws from the inside of the board and from below the foot, in pilot holes, countersunk. Keep them away from slots and dowel holes.
 9. Screw the ledge to the fixed support and the battens to the guides.
 10. Mount the fixed support and check that its inner face is parallel to the rails. Everything else refers to it.
+
+### Taking it apart
+
+1. Switch off, unplug the cables, unhook the wire and let the reels wind up slowly.
+2. Loosen the knobs of the jaw and lift it off, then the fixed support.
+3. Loosen two knobs per strip and lift each side off with rail and tower. Hold it at the rail, not at the tower.
+4. The upper guides come off with four wing nuts each, if the supports are to be stored flatter.
+
+What is left is the plate, 36 mm thick with its feet, 24 mm without. The dowels set everything back to the same place.
 
 ## 12. What is checked, what is assumed
 
@@ -255,7 +266,9 @@ Checked by assertions, on every run:
 - feet clear of the strips in both positions of the rails
 - a tee nut within reach of the slots for every gap of the jaw, in steps of 1 mm
 - the jaw closes far enough for a board of 18 mm
-- gussets clear of wire, guides, knobs, screws and dowels
+- rubber feet clear of tee nuts and dowels
+- knobs of the strips clear of the wheels of the carriage
+- gussets clear of wire, guides, knobs and dowels
 
 Assumed, from pictures or usual sizes:
 
@@ -270,6 +283,7 @@ Not checked at all: stiffness, clamping force, the DXF files in CAM software, th
 | Decision | Instead of | Why |
 |---|---|---|
 | Rails 790 mm | 700 as in the original | 589 mm of travel left 14 mm of a 600 mm board uncut |
+| Rubber feet on a table | two 40x40 profiles below the plate | simpler, the table is stiff enough |
 | Two 20x40 per rail | one V-Slot 40x40 | hard to get in Germany |
 | Tower a single 20x40 | two of them | the original motor mount has holes for one |
 | Base plate with two rail positions | fixed distance | a short wire is more accurate for slices |
@@ -278,6 +292,7 @@ Not checked at all: stiffness, clamping force, the DXF files in CAM software, th
 | Jaw and guide in one piece | separate clamps at the top | closing the jaw clamps bottom and top together |
 | Narrow supports | solid boxes | weight, and any width can be set |
 | Arms at both ends | one at the back | both guides need two legs |
+| Dowels and star knobs | dowels alone, or screws | dowels alone would tip, screws need a tool |
 | Gussets of plywood | steel angles | cut with the rest; nothing of metal near the wire |
 | Gussets outside | inside | the inside is the face that holds the foam |
 
@@ -289,6 +304,7 @@ Not checked at all: stiffness, clamping force, the DXF files in CAM software, th
 - **Cables.** With the control case at the left, those of the right side run round the back of the plate. 1.5 m is probably too short.
 - **Thin boards** are free between z 130 and 445. Whether 18 to 20 mm stay still while they are cut has to be tried. Cutting slowly, or several boards taped together, would help.
 - **Jaw parallel to the support:** a printed gauge or a scale on the plate would be an easy addition.
+- **Plugs for the cables.** To take the sides off, motors, limit switches and wire need plugs at the control case, for instance four-pole ones per motor. The wire needs a loop at each end to hook into the reels. Never pull a motor plug while the drivers are powered.
 - **Firmware, limit switches and heating** are not covered here yet.
 
 ## 15. Recipes for common changes

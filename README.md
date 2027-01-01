@@ -54,7 +54,7 @@ The wire leaves the carriage through a brass welding tip. Behind it a small pull
 
 ![Vise from behind](render/jaw.png)
 
-- **The left support is fixed** by dowel pins and two screws. All cuts refer to it.
+- **The left support is fixed** by dowel pins and two star knobs. All cuts refer to it.
 - **The right one is a sliding jaw.** Push it against the foam and tighten three star knobs.
 - **The upper guides** are the two frames on top. The right one moves with the jaw, so the foam is clamped at the bottom and the top at once.
 - **Gussets** keep the boards square.
@@ -74,6 +74,12 @@ Everything stands outside the reach of the wire.
 3. Cut at 400 mm.
 4. Hold the upper part, open the jaw, take the piece out, lower the rest, and cut again.
 
+## Taking it apart
+
+![The modules side by side](render/taken_apart.png)
+
+Everything comes off the plate without tools: loosen the star knobs and lift off both sides of the machine and both supports. What is left is a flat board that can stand behind a cupboard. Dowel pins bring every part back to the same place.
+
 ## Cutting area
 
 ![Cutting area](cutting_area/cutting_area.svg)
@@ -86,7 +92,8 @@ The wire cannot go lower than about 134 mm above the plate, so the supports lift
 
 1. Get the printed parts, electronics and the rest of the parts list from the [original repository](https://github.com/MichaelRechtin/CNC-Hotwire-Foam-Cutter).
 2. Cut the wooden parts from the [DXF files](base_plate/): the base plate from 21 mm plywood, everything else from 18 mm.
-3. Build the machine on the plate and **measure the lowest point of the wire before you cut the supports**.
+3. Put rubber feet under the plate: it stands on a table, and the tee nuts stick out below.
+4. Build the machine on the plate and **measure the lowest point of the wire before you cut the supports**.
 
 **What differs from the original parts list**
 

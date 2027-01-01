@@ -8,7 +8,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "base_plate"))
-from base_plate import (ARM_D, ARM_H, D, FIXED_SCREW_Y, FIXED_X, FOOT_ROW, FOOT_W, FOOT_Y, GUIDE_RAIL, GUIDE_Z, GUSSETS, GUSSET_W,
+from base_plate import (ARM_D, ARM_H, D, FIXED_SCREW_Y, FIXED_X, FOOT_ROW, FOOT_W, FOOT_Y, GROOVE, GROOVE_DEPTH, GUIDE_RAIL, GUIDE_Z, GUSSETS, GUSSET_W,
                         JAW_W, JAW_X, JAW_Y, LEDGE_W, LEDGE_Z, LEFT, RAIL, RAIL_LENGTH, RAIL_Y, SD, SLOT, SPACING, SUPPORT_D,
                         SUPPORT_H, SUPPORT_T, SUPPORT_Y, SW, SY, W, gusset_outline)
 
@@ -36,6 +36,9 @@ FIXED = FIXED_X + FOOT_ROW + SUPPORT_T
 BOARD_T = 50
 STANDING, LYING, DEEP = BOARD_T, 320, LEDGE_W + BOARD_T
 PIECE = (600, 400)
+
+# thinnest board, as a board sold as 20 mm may turn out, and the height of a bolt head with its washer inside the arms
+THINNEST, BOLT_HEAD = 18, 7
 FOAM = "#a9cdea"
 
 
@@ -49,6 +52,13 @@ def check():
     print(f"wire: {travel} mm front to back (y {WIRE_Y[0]} to {WIRE_Y[1]}), {WIRE_Z[1] - WIRE_Z[0]} mm high (z {WIRE_Z[0]} to {WIRE_Z[1]})")
     assert travel > PIECE[0] + 20 and SUPPORT_H < WIRE_Z[0] and GUIDE_Z[1] - GUIDE_RAIL > WIRE_Z[1]
     assert SUPPORT_Y + ARM_D < WIRE_Y[0] and SUPPORT_Y + SUPPORT_D - ARM_D > WIRE_Y[1]
+
+    # thinnest board: the jaw stops at the ledge in its groove, or where the bolt heads of both arms meet; 2 mm to spare for a
+    # firm grip. The ledge has to fit into the groove
+    closed = max(LEDGE_W - GROOVE_DEPTH, 2 * BOLT_HEAD)
+    (_, low), (_, high) = GROOVE[0], GROOVE[2]
+    assert closed + 2 <= THINNEST and low < LEDGE_Z - 18 and LEDGE_Z < high < SUPPORT_H - 10
+    print(f"jaw closes to {closed} mm, for boards from {THINNEST} mm")
 
     # gussets: on the feet, clear of the wire, the guides, and the hands at the knobs and screws
     assert GUSSET_W <= min(FOOT_W, JAW_W)

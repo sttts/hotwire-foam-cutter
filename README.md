@@ -10,7 +10,7 @@ The machine is **[Michael Rechtin's design](https://github.com/MichaelRechtin/CN
 |---|---|
 | Cutting area | 680 mm front to back, 300 mm up |
 | Foam along the wire | up to 760 mm, or 460 mm in the short position |
-| Boards on edge | from 20 mm thick |
+| Boards on edge | 18 to 107 mm thick, or up to 403 mm in the long position |
 | Largest board | 600 mm wide, as long as your ceiling allows |
 | Footprint | 850 x 890 mm, plus motors and electronics |
 

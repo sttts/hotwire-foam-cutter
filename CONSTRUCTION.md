@@ -28,7 +28,7 @@ Requirements, in the builder's order of insistence:
 
 1. Cut right through a board **600 mm wide**. A strip left standing is not acceptable.
 2. As much cutting area as possible relative to the mechanics, and little waste at the bottom. Clamping 10 cm of foam below the cut was rejected.
-3. Hold boards **on edge**, from **20 mm** thickness up.
+3. Hold boards **on edge**, from 20 mm thickness up. Boards are not exact, so the jaw has to grip down to **18 mm**.
 4. Take a **whole board** (about 1250 x 600 mm) on edge, standing right down on the base plate, to cut it into pieces of about 600 x 400 mm.
 5. One support fixed by dowels, the other one adjustable without steps.
 6. Light supports instead of solid boxes, but stiff: the boards need gussets.
@@ -149,13 +149,15 @@ Two 40x40 profiles, slot 10, 850 mm long, run across below the plate at y 200 an
 
 All of plywood 18 mm.
 
-**Support board** (two alike): 775 long, y 35 to 810, 130 high. At both ends an arm 40 wide goes up to z 400. The arms are y 35 to 75 and 770 to 810, so 7 mm in front of and 9 mm behind the reach of the wire. Two holes of 9 mm per arm at z 310 and 345 take the upper guides.
+**Support board** (two, alike but for a groove in the jaw): 775 long, y 35 to 810, 130 high. At both ends an arm 40 wide goes up to z 400. The arms are y 35 to 75 and 770 to 810, so 7 mm in front of and 9 mm behind the reach of the wire. Two holes of 9 mm per arm at z 310 and 345 take the upper guides.
 
 The height of 130 is the lowest wire minus 4 mm.
 
 **Fixed support**, left: board x 200 to 218, foot x 133 to 200. Its inner face, **x = 218, is the reference for the foam.** Dowels at x 170, y 150, 400, 750. Screws at x 150, y 275, 625: dowels alone would let it tip. Ledge 18 x 18 x 695 inside, between the arms, top at z 115.
 
-**Jaw**, right: inner face at x = 218 + gap. Its foot is 77 wide with three slots 9 mm wide, slot centres from 11 to 66 mm from the board, at y 130, 440, 750. Each slot covers 55 mm, the tee nuts are 50 mm apart, so every gap from 0 to 403 mm can be set (107 in the short position, where the strip is in the way). To find the column: x of the tee nut minus (236 + gap) must lie between 11 and 66. There is no ledge on the jaw.
+**Jaw**, right: inner face at x = 218 + gap. Its foot is 77 wide with three slots 9 mm wide, slot centres from 11 to 66 mm from the board, at y 130, 440, 750. Each slot covers 55 mm, the tee nuts are 50 mm apart, so every gap up to 403 mm can be set (107 in the short position, where the strip is in the way). To find the column: x of the tee nut minus (236 + gap) must lie between 11 and 66. There is no ledge on the jaw.
+
+The jaw closes to **14 mm**, where the bolt heads of the arms meet, so boards from 18 mm are gripped with 4 mm to spare. For that its inner face has a groove, 6 mm deep, z 95 to 117, into which the ledge of the fixed support dips. Without it the jaw would stop at the 18 mm of the ledge. The groove is on the layer `GROOVE_6MM_DEEP`; the board is symmetrical, so it can be milled from either side, but it has to face the foam.
 
 The jaw has no guide that keeps it parallel. Set it against the foam, or measure at both ends.
 
@@ -173,15 +175,15 @@ They keep at least 15 mm from dowels and screws, and 15 mm from the edge of the 
 - Guide **outside** the arms: the batten is flush with the board of the support. This is the normal position, always used on the jaw.
 - Guide **inside** the arms (fixed support only, for whole boards): the guide itself sticks out 18 mm and is flush with the ledge.
 
-Put the heads of the bolts inside and the wing nuts outside. Two heads of about 7 mm face each other when the jaw is closed, which is fine down to a 20 mm board.
+Put the heads of the bolts inside and the wing nuts outside. Two heads of about 7 mm face each other when the jaw is closed, which is fine down to a board of 18 mm. Countersunk heads would allow 12 mm.
 
 ## 9. Setups
 
 | Setup | Rails | Gap of the jaw | Upper guides | Foam |
 |---|---|---|---|---|
 | Wing block | long | 320 in the pictures, any | off | lies on both supports, z 130 up, at most 695 front to back; double-sided tape |
-| Slices | short | thickness of the board, 20 to 107 | outside | piece 600 x 400 on the ledge, z 115 to 515 |
-| Whole board | short | 18 + thickness, so boards up to 89 | left inside, right outside | stands on the plate beside the ledge, x 236 on |
+| Slices | short | thickness of the board, 18 to 107 | outside | piece 600 x 400 on the ledge, z 115 to 515 |
+| Whole board | short | 18 + thickness, so boards of 18 to 89 | left inside, right outside | stands on the plate beside the ledge, x 236 on |
 
 Waste in the slices setup: 19 mm at the bottom (ledge to lowest wire), 80 mm at the top (highest wire to 515).
 
@@ -197,7 +199,7 @@ Wood, all measures in mm:
 |---|---|---|---|
 | Base plate | `base_plate.dxf` | 850 x 890 x 21 | 1 |
 | Rail strips | `strip_left.dxf`, `strip_right.dxf` | 100 x 840 x 18 | 1 each |
-| Support board | `support_board.dxf` | 775 x 400 x 18 | 2 |
+| Support boards | `support_board_fixed.dxf`, `support_board_jaw.dxf` | 775 x 400 x 18 | 1 each |
 | Foot of the fixed support | `support_foot_fixed.dxf` | 67 x 775 x 18 | 1 |
 | Foot of the jaw | `support_foot_jaw.dxf` | 77 x 775 x 18 | 1 |
 | Gusset at the arms | `gusset_arm.dxf` | 65 x 262 x 18 | 4 |
@@ -252,6 +254,7 @@ Checked by assertions, on every run:
 - supports below the lowest wire, upper guides above the highest, arms outside its reach
 - feet clear of the strips in both positions of the rails
 - a tee nut within reach of the slots for every gap of the jaw, in steps of 1 mm
+- the jaw closes far enough for a board of 18 mm
 - gussets clear of wire, guides, knobs, screws and dowels
 
 Assumed, from pictures or usual sizes:
@@ -284,7 +287,7 @@ Not checked at all: stiffness, clamping force, the DXF files in CAM software, th
 - **Router.** The plate needs 850 x 890 mm of travel, or two set-ups with dowels as a reference.
 - **End plates of the rail.** Check the printed ones against two 20x40 side by side before drilling.
 - **Cables.** With the control case at the left, those of the right side run round the back of the plate. 1.5 m is probably too short.
-- **Thin boards** are free between z 130 and 445. Whether 20 mm stays still while it is cut has to be tried. Cutting slowly, or several boards taped together, would help.
+- **Thin boards** are free between z 130 and 445. Whether 18 to 20 mm stay still while they are cut has to be tried. Cutting slowly, or several boards taped together, would help.
 - **Jaw parallel to the support:** a printed gauge or a scale on the plate would be an easy addition.
 - **Firmware, limit switches and heating** are not covered here yet.
 

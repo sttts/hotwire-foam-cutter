@@ -32,6 +32,9 @@ ARM_D, ARM_H = 40, 400
 FIXED_X, FOOT_W, FOOT_ROW, FOOT_Y = 170, 67, 30, (150, 400, 750)
 FIXED_SCREW, FIXED_SCREW_Y = 50, (275, 625)
 LEDGE_W, LEDGE_Z = 18, 115
+
+# groove in the inner face of the jaw: the ledge dips into it, so that the jaw also closes on boards thinner than the ledge
+GROOVE_DEPTH, GROOVE = 6, [(ARM_D - 5, 95), (SUPPORT_D - ARM_D + 5, 95), (SUPPORT_D - ARM_D + 5, 117), (ARM_D - 5, 117)]
 JAW_X, JAW_Y, JAW_W, SLOT = tuple(range(300, 651, 50)), (130, 440, 750), 77, (11, 66)
 
 # gussets between foot and board, 18 mm thick like the supports: (middle along y, top). Those at the arms are outside the
@@ -105,11 +108,12 @@ def rectangle(w, d):
     return [(0, 0), (w, 0), (w, d), (0, d)]
 
 
-def write_dxf(name, corners, holes=(), slots=()):
+def write_dxf(name, corners, holes=(), slots=(), groove=()):
     # header: millimetres
     out = [0, "SECTION", 2, "HEADER", 9, "$INSUNITS", 70, 4, 0, "ENDSEC", 0, "SECTION", 2, "ENTITIES"]
-    for a, b in zip(corners, corners[1:] + corners[:1]):
-        out += [0, "LINE", 8, "OUTLINE", 10, a[0], 20, a[1], 30, 0, 11, b[0], 21, b[1], 31, 0]
+    for layer, points in (("OUTLINE", corners), (f"GROOVE_{GROOVE_DEPTH}MM_DEEP", groove)):
+        for a, b in zip(points, points[1:] + points[:1]):
+            out += [0, "LINE", 8, layer, 10, a[0], 20, a[1], 30, 0, 11, b[0], 21, b[1], 31, 0]
     for hole in holes:
         out += [0, "CIRCLE", 8, hole[0], 10, hole[1], 20, hole[2], 30, 0, 40, radius(hole)]
     for x0, x1, y, r in slots:
@@ -194,7 +198,8 @@ if __name__ == "__main__":
 
     bolts = [("M8_CLEARANCE", y, z) for y in (ARM_D / 2, SUPPORT_D - ARM_D / 2) for z in GUIDE_BOLTS]
     write_dxf("support_foot_jaw.dxf", rectangle(JAW_W, SUPPORT_D), slots=[(*SLOT, y - SUPPORT_Y, 4.5) for y in JAW_Y])
-    write_dxf("support_board.dxf", support_outline(), bolts)
+    write_dxf("support_board_fixed.dxf", support_outline(), bolts)
+    write_dxf("support_board_jaw.dxf", support_outline(), bolts, groove=GROOVE)
     write_dxf("gusset_arm.dxf", gusset_outline(GUSSETS[0][1]))
     write_dxf("gusset_middle.dxf", gusset_outline(GUSSETS[1][1]))
     write_dxf("upper_guide.dxf", guide_outline(), bolts)

@@ -44,7 +44,7 @@ FOAM = "#a9cdea"
 
 
 def jaw_hole(gap):
-    """Column of tee nuts that the slots of the jaw reach at this gap."""
+    """Column of inserts that the slots of the jaw reach at this gap."""
     return next(x for x in JAW_X if SLOT[0] <= x - (FIXED + gap + SUPPORT_T) <= SLOT[1])
 
 
@@ -73,7 +73,7 @@ def check():
         assert min(abs(y - k) for k in knobs) - SUPPORT_T / 2 >= KNOB_D / 2 + 15
         assert min(abs(y - k) for k in dowels) - SUPPORT_T / 2 >= 15
     for spacing in SPACING:
-        # feet between the strips, foam between the towers; the jaw's slots must reach a tee nut at every gap of a board
+        # feet between the strips, foam between the towers; the jaw's slots must reach an insert at every gap of a board
         strips = LEFT - RAIL / 2 + SW, LEFT + spacing + RAIL / 2 - SW
         widest = min(strips[1] - JAW_W, JAW_X[-1] - SLOT[0]) - SUPPORT_T - FIXED
         assert FIXED - SUPPORT_T - FOOT_W >= strips[0]

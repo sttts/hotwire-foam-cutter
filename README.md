@@ -92,7 +92,7 @@ The wire cannot go lower than about 134 mm above the plate, so the supports lift
 
 1. Get the printed parts, electronics and the rest of the parts list from the [original repository](https://github.com/MichaelRechtin/CNC-Hotwire-Foam-Cutter).
 2. Cut the wooden parts from the [DXF files](base_plate/): the base plate from 21 mm plywood, everything else from 18 mm.
-3. Glue felt pads, 5 mm thick, under the plate: the tee nuts stick out a little below.
+3. Turn the threaded inserts for the star knobs into the plate from below, and glue felt pads under it.
 4. Build the machine on the plate and **measure the lowest point of the wire before you cut the supports**.
 
 **What differs from the original parts list**

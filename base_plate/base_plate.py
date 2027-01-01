@@ -51,28 +51,31 @@ GUSSETS = ((48, 280), (330, 125), (560, 125), (797, 280))
 GUIDE_Z, GUIDE_RAIL = (290, 505), 60
 GUIDE_BOLTS = (310, 345)
 
-# layer: colour in the drawing, hole diameter, legend
+# layer: colour in the drawing, hole diameter, legend. The knobs go into threaded inserts DIN 7965 M8x18, 16 mm outside and
+# 12.1 mm between the threads. The dowels are glued into strips and foot, and slide in the plate
+INSERT, INSERT_D = 12.5, 16
 KINDS = {
-    "TEE_NUT_M8": ("#d85a30", 10, "M8 knobs for the strips", "plate 10 mm, strip 9 mm"),
-    "DOWEL": ("#185fa5", 8, "Dowel pins 8 mm", "2 per position"),
+    "INSERT_STRIP": ("#d85a30", INSERT, "M8 knobs for the strips", "insert 12.5 mm, strip 9 mm"),
+    "DOWEL": ("#185fa5", 6.1, "Dowel pins 6 x 30 mm", "plate 6.1 mm, strip and foot 6 mm"),
+    "DOWEL_GLUED": ("#185fa5", 6, None, None),
     "M4_CLEARANCE": ("#534ab7", 5, "M4 into the rail", "5 mm, counterbore 10 x 4 below"),
-    "STOP_GRID": ("#777", 8, "Grid for dowels 8 mm", "100 x 50 mm"),
-    "TEE_NUT_SUPPORT": ("#2b8a5f", 10, "M8 knobs for the supports", "plate 10 mm, tee nut below"),
+    "STOP_GRID": ("#777", 6.1, "Grid for dowels 6 x 45 mm", "6.1 mm, 100 x 50 mm apart"),
+    "INSERT_SUPPORT": ("#2b8a5f", INSERT, "M8 knobs for the supports", "insert 12.5 mm"),
     "M8_CLEARANCE": ("#d85a30", 9, None, None),
 }
 
 # holes as (layer, x, y); the strip has its own origin, drawn for the left side
 rows = [LEFT + TO_ROW] + [LEFT + s - TO_ROW for s in SPACING]
-plate = [("TEE_NUT_M8", x, y) for x in rows for y in M8_Y] + [("DOWEL", x, y) for x in rows for y in PIN_Y]
+plate = [("INSERT_STRIP", x, y) for x in rows for y in M8_Y] + [("DOWEL", x, y) for x in rows for y in PIN_Y]
 plate += [("STOP_GRID", x, y) for x in GRID_X for y in GRID_Y]
 left = [("M4_CLEARANCE", x, y - SY) for x in (RAIL / 2 - 10, RAIL / 2 + 10) for y in M4_Y]
-left += [("M8_CLEARANCE", RAIL / 2 + TO_ROW, y - SY) for y in M8_Y] + [("DOWEL", RAIL / 2 + TO_ROW, y - SY) for y in PIN_Y]
+left += [("M8_CLEARANCE", RAIL / 2 + TO_ROW, y - SY) for y in M8_Y] + [("DOWEL_GLUED", RAIL / 2 + TO_ROW, y - SY) for y in PIN_Y]
 right = [(kind, SW - x, y) for kind, x, y in left]
 
 # the supports, in the plate and in the foot of the fixed one
-plate += [("TEE_NUT_SUPPORT", x, y) for x in JAW_X for y in JAW_Y]
-plate += [("TEE_NUT_SUPPORT", FIXED_X + FOOT_ROW - FIXED_SCREW, y) for y in FIXED_SCREW_Y]
-foot = [("DOWEL", FOOT_ROW, y - SUPPORT_Y) for y in FOOT_Y] + [("M8_CLEARANCE", FIXED_SCREW, y - SUPPORT_Y) for y in FIXED_SCREW_Y]
+plate += [("INSERT_SUPPORT", x, y) for x in JAW_X for y in JAW_Y]
+plate += [("INSERT_SUPPORT", FIXED_X + FOOT_ROW - FIXED_SCREW, y) for y in FIXED_SCREW_Y]
+foot = [("DOWEL_GLUED", FOOT_ROW, y - SUPPORT_Y) for y in FOOT_Y] + [("M8_CLEARANCE", FIXED_SCREW, y - SUPPORT_Y) for y in FIXED_SCREW_Y]
 
 
 def support_outline():
@@ -193,8 +196,8 @@ def draw():
 
 
 if __name__ == "__main__":
-    # pads clear of the tee nuts, whose flanges are about 22 mm wide, and of the dowels
-    assert min(math.dist(p, h[1:]) for p in PADS for h in plate) >= PAD_D / 2 + 11
+    # pads clear of the inserts and the dowels
+    assert min(math.dist(p, h[1:]) for p in PADS for h in plate) >= PAD_D / 2 + INSERT_D / 2
 
     for name, w, d, holes in (("base_plate", W, D, plate), ("strip_left", SW, SD, left), ("strip_right", SW, SD, right),
                               ("support_foot_fixed", FOOT_W, SUPPORT_D, foot)):

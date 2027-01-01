@@ -131,15 +131,17 @@ Plywood 21 mm, 850 x 890. Rail centres are 750 (long) or 450 mm (short) apart. O
 
 | Holes in the plate | x | y | Diameter |
 |---|---|---|---|
-| M8 tee nuts for the strips | 110, 440, 740 | 80, 800 | 10 |
-| Dowels for the strips | 110, 440, 740 | 150, 730 | 8 |
-| Tee nuts for the jaw | 300 to 650 in steps of 50 | 130, 440, 750 | 10 |
-| Tee nuts for the fixed support | 150 | 275, 625 | 10 |
-| Dowel grid | 170 to 670 in steps of 100 | 100 to 800 in steps of 50 | 8 |
+| M8 inserts for the strips | 110, 440, 740 | 80, 800 | 12.5 |
+| Dowels for the strips | 110, 440, 740 | 150, 730 | 6.1 |
+| Inserts for the jaw | 300 to 650 in steps of 50 | 130, 440, 750 | 12.5 |
+| Inserts for the fixed support | 150 | 275, 625 | 12.5 |
+| Dowel grid | 170 to 670 in steps of 100 | 100 to 800 in steps of 50 | 6.1 |
 
-Tee nuts go in from below. Each strip is located by two dowels and held by two star knobs M8x40. Dowels alone do not do: wire and upper guides pull sideways high above the plate, by a rough estimate with 2 to 4 Nm, about as much as the own weight of a module holds against it.
+The knobs go into threaded inserts for wood, DIN 7965 M8x18: 16 mm outside, 12.1 mm between the threads, 18 mm long, with a slot. They are turned in **from below** until they are flush, slot down. Their plain bore then points up and guides the screw into the thread. Measured on one batch; try the hole of 12.5 mm in a scrap first, and make it 13 mm if the plywood bulges.
 
-Glue the dowels into strips and foot, so that they stick out 21 mm below at most. Then the bare plate is flat on top.
+Each strip is located by two dowels and held by two star knobs M8x40. Dowels alone do not do: wire and upper guides pull sideways high above the plate, by a rough estimate with 2 to 4 Nm, about as much as the own weight of a module holds against it.
+
+Dowels are steel pins 6 x 30 mm, glued into strips and foot with epoxy (hole 6 mm, layer `DOWEL_GLUED`). Flush on top they stick out 12 mm below and slide into the plate (6.1 mm, layer `DOWEL`). The bare plate is flat on top. Pins 6 x 45 mm fit the grid as stops for blocks of foam and stand 24 mm high.
 
 In the short position the strip covers the jaw's columns x 450 and 500.
 
@@ -147,7 +149,7 @@ Strips: plywood 18 mm, 100 x 840, from y 25. Left strip x 30 to 130, its rail x 
 
 Why strips: the tower's motor leaves only 2 to 3 mm above a plate if the rail lies on it directly; the strip makes that about 20 mm. And the rail stays straight on its strip when the distance is changed.
 
-The plate lies on a table, on nine felt pads, 30 mm wide and 5 thick: x 40, 425, 810 and y 40, 500, 850. They are glued on. They make up for the flanges of the tee nuts, which stick out 1 to 2 mm below. The knobs, 40 mm long, end inside the plate: strip or foot, washer and plate are 41 mm thick. There are no stiffening profiles: the table carries the plate. If the plate rocks or is warped, put shims under single pads until both rails are level and parallel.
+The plate lies on a table, on nine felt pads, 30 mm wide and 5 thick: x 40, 425, 810 and y 40, 500, 850. They are glued on. They protect the table; nothing sticks out below. Any thickness will do. The knobs, 40 mm long, end inside the plate: strip or foot, washer and plate are 41 mm thick. There are no stiffening profiles: the table carries the plate. If the plate rocks or is warped, put shims under single pads until both rails are level and parallel.
 
 ## 8. Supports, jaw, gussets, upper guides
 
@@ -159,7 +161,7 @@ The height of 130 is the lowest wire minus 4 mm.
 
 **Fixed support**, left: board x 200 to 218, foot x 133 to 200. Its inner face, **x = 218, is the reference for the foam.** Dowels at x 170, y 150, 400, 750. Star knobs at x 150, y 275, 625: dowels alone would let it tip. Ledge 18 x 18 x 695 inside, between the arms, top at z 115.
 
-**Jaw**, right: inner face at x = 218 + gap. Its foot is 77 wide with three slots 9 mm wide, slot centres from 11 to 66 mm from the board, at y 130, 440, 750. Each slot covers 55 mm, the tee nuts are 50 mm apart, so every gap up to 403 mm can be set (107 in the short position, where the strip is in the way). To find the column: x of the tee nut minus (236 + gap) must lie between 11 and 66. There is no ledge on the jaw.
+**Jaw**, right: inner face at x = 218 + gap. Its foot is 77 wide with three slots 9 mm wide, slot centres from 11 to 66 mm from the board, at y 130, 440, 750. Each slot covers 55 mm, the inserts are 50 mm apart, so every gap up to 403 mm can be set (107 in the short position, where the strip is in the way). To find the column: x of the insert minus (236 + gap) must lie between 11 and 66. There is no ledge on the jaw.
 
 The jaw closes to **14 mm**, where the bolt heads of the arms meet, so boards from 18 mm are gripped with 4 mm to spare. For that its inner face has a groove, 6 mm deep, z 95 to 117, into which the ledge of the fixed support dips. Without it the jaw would stop at the 18 mm of the ledge. The groove is on the layer `GROOVE_6MM_DEEP`; the board is symmetrical, so it can be milled from either side, but it has to face the foam.
 
@@ -225,20 +227,21 @@ Profiles, screws and the like:
 | Bearing V624ZZ | 2 | wire |
 | MIG tip M6, 0.6 mm | 2 | wire |
 | Spring reel with steel cable | 2 | wire |
-| Tee nut M8 | 32 | 6 strips, 24 jaw, 2 fixed support |
+| Threaded insert DIN 7965 M8x18 | 32 | 6 strips, 24 jaw, 2 fixed support |
 | Star knob M8x40 with washer, 38 mm wide at most | 9 | 4 strips, 2 fixed support, 3 jaw |
 | Bolt M8x50, two washers, wing nut | 8 | upper guides |
-| Dowel pin 8 mm | 7 | 4 strips, 3 fixed support |
+| Dowel pin, steel, 6 x 30 mm | 7 | 4 strips, 3 fixed support |
+| Dowel pin, steel, 6 x 45 mm | 4 | stops in the grid, as needed |
 | Cap screw M4x20, washer, T-nut for slot 6 | 12 | rails |
 | Countersunk wood screw 4x50 | about 45 | feet, gussets |
 
-For printed parts, wheels, couplers and motors see the original repository. Tee nuts of the jaw are only needed in the columns that are used: 3 per column.
+For printed parts, wheels, couplers and motors see the original repository. Inserts of the jaw are only needed in the columns that are used: 3 per column.
 
 ## 11. Order of assembly
 
-1. Drill test holes for tee nuts and dowels in a scrap. Measure the real thickness of the plywood (section 14).
+1. Drill test holes for inserts and dowels in a scrap. Measure the real thickness of the plywood (section 14).
 2. Cut plate and strips. Counterbore the strips on the underside.
-3. Press the tee nuts into the plate from below, and glue on the felt pads.
+3. Turn the inserts into the plate from below, and glue on the felt pads.
 4. Screw each rail to its strip, the two profiles pressed together and flush at both ends. Mount the strips.
 5. Build carriages and towers after Michael Rechtin's video.
 6. **Measure the reach of the wire:** lowest and highest point, front and back end. Put the numbers into `cutting_area.py`, run both scripts.
@@ -264,9 +267,9 @@ Checked by assertions, on every run:
 - travel at least 20 mm longer than a piece of 600 mm
 - supports below the lowest wire, upper guides above the highest, arms outside its reach
 - feet clear of the strips in both positions of the rails
-- a tee nut within reach of the slots for every gap of the jaw, in steps of 1 mm
+- an insert within reach of the slots for every gap of the jaw, in steps of 1 mm
 - the jaw closes far enough for a board of 18 mm
-- felt pads clear of tee nuts and dowels
+- felt pads clear of inserts and dowels
 - knobs of the strips clear of the wheels of the carriage
 - gussets clear of wire, guides, knobs and dowels
 
@@ -292,6 +295,7 @@ Not checked at all: stiffness, clamping force, the DXF files in CAM software, th
 | Jaw and guide in one piece | separate clamps at the top | closing the jaw clamps bottom and top together |
 | Narrow supports | solid boxes | weight, and any width can be set |
 | Arms at both ends | one at the back | both guides need two legs |
+| Threaded inserts | tee nuts | nothing sticks out below, and they were at hand |
 | Dowels and star knobs | dowels alone, or screws | dowels alone would tip, screws need a tool |
 | Gussets of plywood | steel angles | cut with the rest; nothing of metal near the wire |
 | Gussets outside | inside | the inside is the face that holds the foam |

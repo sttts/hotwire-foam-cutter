@@ -79,7 +79,7 @@ Millimetres. Origin at the front left corner of the base plate, on its **top** f
 
 - **x** across, along the wire, to the right
 - **y** from front (motor end of the rails) to back
-- **z** up. The plate is z = -21 to 0, the rubber feet below it -36 to -21
+- **z** up. The plate is z = -21 to 0, the felt pads below it -26 to -21
 
 Strips and feet have their own origin at their front left corner in the DXF files. Support board and upper guide are drawn with y to the right and z up, the gussets with the distance from the board to the right and up from the foot.
 
@@ -147,7 +147,7 @@ Strips: plywood 18 mm, 100 x 840, from y 25. Left strip x 30 to 130, its rail x 
 
 Why strips: the tower's motor leaves only 2 to 3 mm above a plate if the rail lies on it directly; the strip makes that about 20 mm. And the rail stays straight on its strip when the distance is changed.
 
-The plate stands on a table, on nine rubber feet, 30 mm wide and 15 high: x 40, 425, 810 and y 40, 500, 850. They are glued or screwed on without holes in the DXF. Something has to be there, because the tee nuts and the ends of screws stick out below. There are no stiffening profiles: the table carries the plate. If the plate rocks or is warped, put shims under single feet until both rails are level and parallel.
+The plate lies on a table, on nine felt pads, 30 mm wide and 5 thick: x 40, 425, 810 and y 40, 500, 850. They are glued on. They make up for the flanges of the tee nuts, which stick out 1 to 2 mm below. The knobs, 40 mm long, end inside the plate: strip or foot, washer and plate are 41 mm thick. There are no stiffening profiles: the table carries the plate. If the plate rocks or is warped, put shims under single pads until both rails are level and parallel.
 
 ## 8. Supports, jaw, gussets, upper guides
 
@@ -218,7 +218,7 @@ Profiles, screws and the like:
 |---|---|---|
 | V-Slot 20x40, 790 mm | 4 | rails |
 | V-Slot 20x40, 400 mm | 2 | towers |
-| Rubber foot, 30 wide, 15 high | 9 | base plate |
+| Felt pad, 30 wide, 5 thick | 9 | base plate |
 | Lead screw T8x8, 800 mm | 3 | two in full length, one halved |
 | Nut T8x8 | 4 | |
 | Bearing 608 | 4 | free ends of the lead screws |
@@ -238,7 +238,7 @@ For printed parts, wheels, couplers and motors see the original repository. Tee 
 
 1. Drill test holes for tee nuts and dowels in a scrap. Measure the real thickness of the plywood (section 14).
 2. Cut plate and strips. Counterbore the strips on the underside.
-3. Press the tee nuts into the plate from below, and put on the rubber feet.
+3. Press the tee nuts into the plate from below, and glue on the felt pads.
 4. Screw each rail to its strip, the two profiles pressed together and flush at both ends. Mount the strips.
 5. Build carriages and towers after Michael Rechtin's video.
 6. **Measure the reach of the wire:** lowest and highest point, front and back end. Put the numbers into `cutting_area.py`, run both scripts.
@@ -254,7 +254,7 @@ For printed parts, wheels, couplers and motors see the original repository. Tee 
 3. Loosen two knobs per strip and lift each side off with rail and tower. Hold it at the rail, not at the tower.
 4. The upper guides come off with four wing nuts each, if the supports are to be stored flatter.
 
-What is left is the plate, 36 mm thick with its feet, 24 mm without. The dowels set everything back to the same place.
+What is left is the plate, 26 mm thick with its pads. The dowels set everything back to the same place.
 
 ## 12. What is checked, what is assumed
 
@@ -266,7 +266,7 @@ Checked by assertions, on every run:
 - feet clear of the strips in both positions of the rails
 - a tee nut within reach of the slots for every gap of the jaw, in steps of 1 mm
 - the jaw closes far enough for a board of 18 mm
-- rubber feet clear of tee nuts and dowels
+- felt pads clear of tee nuts and dowels
 - knobs of the strips clear of the wheels of the carriage
 - gussets clear of wire, guides, knobs and dowels
 
@@ -283,7 +283,7 @@ Not checked at all: stiffness, clamping force, the DXF files in CAM software, th
 | Decision | Instead of | Why |
 |---|---|---|
 | Rails 790 mm | 700 as in the original | 589 mm of travel left 14 mm of a 600 mm board uncut |
-| Rubber feet on a table | two 40x40 profiles below the plate | simpler, the table is stiff enough |
+| Felt pads on a table | two 40x40 profiles below the plate | simpler, the table is stiff enough |
 | Two 20x40 per rail | one V-Slot 40x40 | hard to get in Germany |
 | Tower a single 20x40 | two of them | the original motor mount has holes for one |
 | Base plate with two rail positions | fixed distance | a short wire is more accurate for slices |

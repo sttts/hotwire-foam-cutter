@@ -23,9 +23,9 @@ TO_ROW = 60
 # diameter of the star knobs that hold strips and supports
 KNOB_D = 38
 
-# rubber feet below the plate, which stands on a table: diameter, height, centres
-FOOT_D, FOOT_H = 30, 15
-FEET = [(x, y) for x in (40, 425, 810) for y in (40, 500, 850)]
+# felt pads below the plate, which lies on a table: diameter, thickness, centres
+PAD_D, PAD_H = 30, 5
+PADS = [(x, y) for x in (40, 425, 810) for y in (40, 500, 850)]
 
 GRID_X, GRID_Y = range(170, 671, 100), range(100, 801, 50)
 
@@ -152,10 +152,10 @@ def draw():
         rect(x, SY, SW, SD, "none" if dash else "#e3b878", dash)
         rect(centre - RAIL / 2, RAIL_Y, RAIL, RAIL_LENGTH, "none" if dash else "#9fd6c9", dash)
 
-    # plate with the feet below it, then the strips with their rails: left, right, right in the short position
+    # plate with the pads below it, then the strips with their rails: left, right, right in the short position
     rect(0, 0, W, D, "#f3dfbd")
-    for x, y in FEET:
-        s.append(f'<circle cx="{x}" cy="{up(y)}" r="{FOOT_D / 2:g}" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4"/>')
+    for x, y in PADS:
+        s.append(f'<circle cx="{x}" cy="{up(y)}" r="{PAD_D / 2:g}" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4"/>')
     strip_and_rail(LEFT - RAIL / 2, LEFT)
     for spacing, dash in zip(SPACING, ("", "12 7")):
         strip_and_rail(LEFT + spacing + RAIL / 2 - SW, LEFT + spacing, dash)
@@ -185,7 +185,7 @@ def draw():
         text(1200, 696 - i * 75, title, 18, "start", "bold")
         text(1200, 674 - i * 75, note, 16, "start")
     text(1168, 220, "dashed: short position", 16, "start")
-    text(1168, 196, "and rubber feet below the plate", 16, "start")
+    text(1168, 196, "and felt pads below the plate", 16, "start")
 
     (HERE / "base_plate.svg").write_text(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 5 1540 1065" width="1540" height="1065" font-family="Helvetica,Arial,sans-serif">'
@@ -193,8 +193,8 @@ def draw():
 
 
 if __name__ == "__main__":
-    # feet clear of the tee nuts, whose flanges are about 22 mm wide, and of the dowels
-    assert min(math.dist(f, h[1:]) for f in FEET for h in plate) >= FOOT_D / 2 + 11
+    # pads clear of the tee nuts, whose flanges are about 22 mm wide, and of the dowels
+    assert min(math.dist(p, h[1:]) for p in PADS for h in plate) >= PAD_D / 2 + 11
 
     for name, w, d, holes in (("base_plate", W, D, plate), ("strip_left", SW, SD, left), ("strip_right", SW, SD, right),
                               ("support_foot_fixed", FOOT_W, SUPPORT_D, foot)):

@@ -21,7 +21,7 @@ COLOURS = {
 MM = 0.001
 
 # top of the table
-FLOOR = -21 - B.FOOT_H
+FLOOR = -21 - B.PAD_H
 
 
 def material(name):
@@ -274,12 +274,12 @@ def supports(gap, guides, deep):
 
 
 def base():
-    """Base plate with its holes, on rubber feet."""
+    """Base plate with its holes, on felt pads."""
     box(0, B.W, 0, B.D, -21, 0, "plywood")
     for kind, x, y in B.plate:
         rod((x, y, 0), (x, y, 0.4), 2 * B.radius((kind, x, y)), "black")
-    for x, y in B.FEET:
-        rod((x, y, FLOOR), (x, y, -21), B.FOOT_D, "black")
+    for x, y in B.PADS:
+        rod((x, y, FLOOR), (x, y, -21), B.PAD_D, "black")
 
 
 def assembled(spacing, towers, wire_z, clamping, foam):

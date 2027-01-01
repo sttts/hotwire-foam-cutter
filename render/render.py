@@ -241,6 +241,11 @@ def supports(gap, guides, deep):
     for x in (C.FIXED - t, jaw):
         prism(B.support_outline(), x, x + t, lambda u, v, w: (w, y0 + u, v), "plywood")
 
+    # gussets outside on both feet
+    for x, out in ((C.FIXED - t, -1), (jaw + t, 1)):
+        for y, top in B.GUSSETS:
+            prism(B.gusset_outline(top), y - t / 2, y + t / 2, lambda u, v, w: (x + out * u, w, t + v), "plywood")
+
     # fixed: foot with dowels and screws, ledge
     outer = C.FIXED - t
     box(outer - B.FOOT_W, outer, y0, y1, 0, 18, "strip")

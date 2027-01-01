@@ -8,8 +8,9 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "base_plate"))
-from base_plate import (ARM_D, ARM_H, D, FIXED_X, FOOT_ROW, FOOT_W, GUIDE_RAIL, GUIDE_Z, JAW_W, JAW_X, LEDGE_W, LEDGE_Z, LEFT, RAIL,
-                        RAIL_LENGTH, RAIL_Y, SD, SLOT, SPACING, SUPPORT_D, SUPPORT_H, SUPPORT_T, SUPPORT_Y, SW, SY, W)
+from base_plate import (ARM_D, ARM_H, D, FIXED_SCREW_Y, FIXED_X, FOOT_ROW, FOOT_W, FOOT_Y, GUIDE_RAIL, GUIDE_Z, GUSSETS, GUSSET_W,
+                        JAW_W, JAW_X, JAW_Y, LEDGE_W, LEDGE_Z, LEFT, RAIL, RAIL_LENGTH, RAIL_Y, SD, SLOT, SPACING, SUPPORT_D,
+                        SUPPORT_H, SUPPORT_T, SUPPORT_Y, SW, SY, W, gusset_outline)
 
 # heights: strip, rail, plate of the horizontal carriage, tower (one V-Slot 20x40), its top mount
 STRIP = 18
@@ -48,6 +49,14 @@ def check():
     print(f"wire: {travel} mm front to back (y {WIRE_Y[0]} to {WIRE_Y[1]}), {WIRE_Z[1] - WIRE_Z[0]} mm high (z {WIRE_Z[0]} to {WIRE_Z[1]})")
     assert travel > PIECE[0] + 20 and SUPPORT_H < WIRE_Z[0] and GUIDE_Z[1] - GUIDE_RAIL > WIRE_Z[1]
     assert SUPPORT_Y + ARM_D < WIRE_Y[0] and SUPPORT_Y + SUPPORT_D - ARM_D > WIRE_Y[1]
+
+    # gussets: on the feet, clear of the wire, the guides, and the hands at the knobs and screws
+    assert GUSSET_W <= min(FOOT_W, JAW_W)
+    for y, top in GUSSETS:
+        ends = y - SUPPORT_T / 2, y + SUPPORT_T / 2
+        assert top < WIRE_Z[0] or top < GUIDE_Z[0] and (ends[1] < WIRE_Y[0] or ends[0] > WIRE_Y[1])
+        assert min(abs(y - k) for k in JAW_Y) - SUPPORT_T / 2 >= 19 + 15
+        assert min(abs(y - k) for k in FOOT_Y + FIXED_SCREW_Y) - SUPPORT_T / 2 >= 15
     for spacing in SPACING:
         # feet between the strips, foam between the towers; the jaw's slots must reach a tee nut at every gap of a board
         strips = LEFT - RAIL / 2 + SW, LEFT + spacing + RAIL / 2 - SW
@@ -83,6 +92,12 @@ def draw():
             rect(ox, x, SUPPORT_H, SUPPORT_T, ARM_H - SUPPORT_H, "#f0cf98", 'fill-opacity="0.35"')
             rect(ox, x, GUIDE_Z[1] - GUIDE_RAIL, SUPPORT_T, GUIDE_RAIL, "#e3b878")
             rect(ox, foot, 0, w, 18, "#e3b878")
+
+            # gussets at the arms and, in front of them, in the middle
+            edge, out = (x, -1) if x < FIXED else (x + SUPPORT_T, 1)
+            for _, top in GUSSETS[:2]:
+                corners = " ".join(f"{ox + edge + out * u:g},{640 - SUPPORT_T - v:g}" for u, v in gusset_outline(top))
+                s.append(f'<polygon points="{corners}" fill="#e3b878" fill-opacity="0.5" stroke="#333" stroke-width="1.2"/>')
         for x in (FIXED if deep else FIXED - 2 * SUPPORT_T, jaw + SUPPORT_T):
             rect(ox, x, GUIDE_Z[0], SUPPORT_T, GUIDE_Z[1] - GUIDE_Z[0], "#e3b878", 'fill-opacity="0.6"')
         rect(ox, FIXED, LEDGE_Z - 18, LEDGE_W, 18, "#e3b878")

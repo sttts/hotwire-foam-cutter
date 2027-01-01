@@ -34,6 +34,11 @@ FIXED_SCREW, FIXED_SCREW_Y = 50, (275, 625)
 LEDGE_W, LEDGE_Z = 18, 115
 JAW_X, JAW_Y, JAW_W, SLOT = (300, 350, 400, 600), (130, 440, 750), 77, (11, 66)
 
+# gussets between foot and board, 18 mm thick like the supports: (middle along y, top). Those at the arms are outside the
+# reach of the wire and go up to the legs of the upper guides, the others end below the lowest wire
+GUSSET_W, GUSSET_TIP = 65, 18
+GUSSETS = ((48, 280), (330, 125), (560, 125), (797, 280))
+
 # upper guides: bolted to either side of the arms, their rail runs above the highest wire. A batten on the rail fills the
 # space above the arms, so that the guide is flush with the board of the support, or with the ledge
 GUIDE_Z, GUIDE_RAIL = (290, 505), 60
@@ -69,6 +74,12 @@ def support_outline():
     """Board of a support with its arms: along y and up."""
     back = SUPPORT_D - ARM_D
     return [(0, 0), (SUPPORT_D, 0), (SUPPORT_D, ARM_H), (back, ARM_H), (back, SUPPORT_H), (ARM_D, SUPPORT_H), (ARM_D, ARM_H), (0, ARM_H)]
+
+
+def gusset_outline(top):
+    """Gusset: outwards from the board and up from the foot."""
+    h = top - SUPPORT_T
+    return [(0, 0), (GUSSET_W, 0), (GUSSET_W, GUSSET_TIP), (GUSSET_TIP, h), (0, h)]
 
 
 def guide_outline():
@@ -184,5 +195,7 @@ if __name__ == "__main__":
     bolts = [("M8_CLEARANCE", y, z) for y in (ARM_D / 2, SUPPORT_D - ARM_D / 2) for z in GUIDE_BOLTS]
     write_dxf("support_foot_jaw.dxf", rectangle(JAW_W, SUPPORT_D), slots=[(*SLOT, y - SUPPORT_Y, 4.5) for y in JAW_Y])
     write_dxf("support_board.dxf", support_outline(), bolts)
+    write_dxf("gusset_arm.dxf", gusset_outline(GUSSETS[0][1]))
+    write_dxf("gusset_middle.dxf", gusset_outline(GUSSETS[1][1]))
     write_dxf("upper_guide.dxf", guide_outline(), bolts)
     draw()

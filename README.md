@@ -42,6 +42,8 @@ Two narrow plywood supports carry and clamp the foam, like a vise:
 
 ![Sliding jaw from behind](render/jaw.png)
 
+**Gussets** brace both supports on the outside, four each. The two at the arms are 280 mm high and take the force of the upper guides, the two between them end below the lowest wire.
+
 **Upper guides** hold the foam above the cut. They are bolted to the arms of both supports, and their rails run above the highest wire. The one on the right moves with the jaw, so closing it clamps the foam at the bottom and the top at once. Arms and guides stand just outside the reach of the wire.
 
 Tighten the jaw by hand only, XPS dents easily.
@@ -90,6 +92,7 @@ The short position keeps the wire short, and so more accurate, for fuselage slic
 | [strip_left.dxf](base_plate/strip_left.dxf), [strip_right.dxf](base_plate/strip_right.dxf) | rail strips, 100 x 840 mm, 18 mm plywood |
 | [support_board.dxf](base_plate/support_board.dxf) | board of a foam support, 18 mm plywood, two |
 | [support_foot_fixed.dxf](base_plate/support_foot_fixed.dxf), [support_foot_jaw.dxf](base_plate/support_foot_jaw.dxf) | feet of the fixed support and of the sliding jaw, 18 mm plywood |
+| [gusset_arm.dxf](base_plate/gusset_arm.dxf), [gusset_middle.dxf](base_plate/gusset_middle.dxf) | gussets of the supports, 18 mm plywood, four of each |
 | [upper_guide.dxf](base_plate/upper_guide.dxf) | upper guide, 18 mm plywood, two |
 | [base_plate.py](base_plate/base_plate.py) | all dimensions; writes the DXF files and the drawing |
 
@@ -105,7 +108,7 @@ blender --background --factory-startup --python render/render.py
 
 The first two need only Python's standard library. They stop if two holes come too close to each other or to an edge, or if a support gets in the way of the wire.
 
-The feet are screwed to the outside of the support boards. Two kinds of battens complete them, 18 mm thick like the boards:
+The feet are glued and screwed to the outside of the support boards. Glue the gussets into the corner and screw them from the inside of the board and from below the foot, with countersunk wood screws 4 x 50 mm in pilot holes. Their middles are 48, 330, 560 and 797 mm from the front edge of the base plate, clear of knobs and dowels. Two kinds of battens complete them, 18 mm thick like the boards:
 
 - a ledge, 18 x 18 x 695 mm, on the inside of the fixed support, between the arms, with its top at 115 mm
 - a batten 60 x 18 x 775 mm on the rail of each upper guide. It fills the space above the arms, so that the guide is flush with the support.
@@ -120,6 +123,7 @@ Keep all screws out of the reach of the wire.
 | Screws M8x40 with washers | 10 |
 | Star knobs M8x40 with washers, for the jaw | 3 |
 | Bolts M8x50 with washers and wing nuts, for the upper guides | 8 |
+| Countersunk wood screws 4x50, for feet and gussets | about 45 |
 | Dowel pins 8 mm | 4 for the strips, 3 for the fixed support, plus some as stops |
 | Cap screws M4x20 with washers, T-nuts M4 for slot 6 | 12 each |
 | Countersunk screws M8 with T-nuts for slot 10 | 6 |
